@@ -8,9 +8,9 @@
   if (q.get('lang')) { try { localStorage.setItem('wlp-lang', lang); } catch (e) {} }
 
   const T = {
-    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '십 분만 해 보세요.<br>나머지는 책에 있습니다.', play: '플레이', read: '원작 읽기', soon: '준비 중', ending: '엔딩', pubLab: '출판사 · 학교', ask: '협업 문의', top: '맨 위로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '찾는 책이 없습니다', findPh: '제목, 저자' },
-    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Play it for ten minutes.<br>The rest is in the book.', play: 'Play', read: 'Read the book', soon: 'Coming soon', ending: 'Ending', pubLab: 'PUBLISHERS · SCHOOLS', ask: 'Contact', top: 'Back to top', copied: 'Email address copied', copyFail: 'Email: ', find: 'Search', close: 'Close', none: 'No match', findPh: 'Title, author' },
-    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'まずは十分だけ。<br>続きは本の中にあります。', play: 'プレイ', read: '原作を読む', soon: '準備中', ending: 'エンディング', pubLab: '出版社・学校', ask: 'お問い合わせ', top: 'トップへ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: '見つかりません', findPh: '題名、著者' },
+    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', read: '원작 읽기', soon: '준비 중', ending: '엔딩', pubLab: '출판사 · 학교', ask: '협업 문의', top: '맨 위로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '찾는 책이 없습니다', findPh: '제목, 저자' },
+    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', read: 'Read the book', soon: 'Coming soon', ending: 'Ending', pubLab: 'PUBLISHERS · SCHOOLS', ask: 'Contact', top: 'Back to top', copied: 'Email address copied', copyFail: 'Email: ', find: 'Search', close: 'Close', none: 'No match', findPh: 'Title, author' },
+    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', read: '原作を読む', soon: '準備中', ending: 'エンディング', pubLab: '出版社・学校', ask: 'お問い合わせ', top: 'トップへ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: '見つかりません', findPh: '題名、著者' },
   }[lang];
 
   const GAME = 'https://tami-u.github.io/MET_Metamorphosis_web/';

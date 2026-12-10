@@ -102,8 +102,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   // 문진은 읽는 자리를 따라간다: 마우스가 있으면 마우스를, 손가락으로는 끌어서 옮긴다
-  const clampTo = (x, y) => { const D = lens.offsetWidth, w = intro.clientWidth, h = intro.clientHeight;
-    return [Math.min(Math.max(x, -D * .25), w - D * .75) - lens.offsetLeft, Math.min(Math.max(y, -D * .25), h - D * .6) - lens.offsetTop]; };
+  const clampTo = (x, y) => { const D = lens.offsetWidth, sl = intro.querySelector('.shelfline'), w = Math.max(intro.clientWidth, sl ? sl.offsetLeft + sl.scrollWidth + D * .25 : 0), h = intro.clientHeight;   // 마지막 제목까지 닿게
+    const lr = lens.getBoundingClientRect(), ir = intro.getBoundingClientRect();   // 문진의 제자리(옮기기 전)를 화면 좌표로 잰다
+    return [Math.min(Math.max(x, -D * .25), w - D * .75) - (lr.left - cx - ir.left), Math.min(Math.max(y, -D * .25), h - D * .6) - (lr.top - cy - ir.top)]; };
   const follow = e => { const h = intro.getBoundingClientRect(), D = lens.offsetWidth; [tx, ty] = clampTo(e.clientX - h.left - D / 2, e.clientY - h.top - D / 2); };
   intro.addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true; follow(e); });
   intro.addEventListener('pointerleave', () => { if (dragging) return; hovering = false; tx = 0; ty = 0; });
@@ -115,6 +116,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;
     if (Math.abs(tx - cx) < .02) cx = tx; if (Math.abs(ty - cy) < .02) cy = ty;
     lens.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)`;
+    root.classList.toggle('lens-away', Math.hypot(cx, cy) > lens.offsetWidth * .4);   // 문진이 떠나면 첫 제목도 다른 제목과 같은 크기로
     draw(); requestAnimationFrame(loop);
   };
   const okGL = initGL(); if (!okGL) lens.style.display = 'none';
