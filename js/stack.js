@@ -4,8 +4,8 @@ import * as THREE from './vendor/three.module.js';
 const GAME = 'https://tami-u.github.io/MET_Metamorphosis_web/';
 const REAL = [
   { title:'변신', author:'프란츠 카프카', year:'1915', orig:'Die Verwandlung', line:'어느 날 아침, 가족의 자리에서 십 분.', play:GAME, read:'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent('변신 카프카'), dark:true },
-  { title:'동물농장', author:'조지 오웰', year:'1945', orig:'Animal Farm', line:'준비 중입니다.', art:'' }   /* art: 표지 그림 경로(img/covers/02.jpg). 비워 두면 공통 표지 */,
-  { title:'오디세이아', author:'호메로스', year:'기원전 8세기경', orig:'Odysseia', line:'준비 중입니다.', art:'' },
+  { title:'동물농장', author:'조지 오웰', year:'1945', orig:'Animal Farm', line:'준비 중입니다.', art:'img/covers/02.jpg', dark:true }   /* art: 표지 그림 경로(img/covers/02.jpg). 비워 두면 공통 표지 */,
+  { title:'오디세이아', author:'호메로스', year:'기원전 8세기경', orig:'Odysseia', line:'준비 중입니다.', art:'img/covers/03.jpg', dark:true },
 ];
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
@@ -22,9 +22,14 @@ function cover(i){
   const v=vol(i), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   if(v.dark){
     g.fillStyle='#0b0a09'; g.fillRect(0,0,W,H);
-    if(house){ const s=W/house.width; g.drawImage(house,0,H-house.height*s*0.62,W,house.height*s);
+    const art=v.art&&arts[v.art];
+    if(art){ const s=Math.max(W/art.width,H/art.height), w=art.width*s, h=art.height*s; g.drawImage(art,(W-w)/2,(H-h)/2,w,h);
+      let gr=g.createLinearGradient(0,0,0,H*.55); gr.addColorStop(0,'rgba(11,10,9,.92)'); gr.addColorStop(.5,'rgba(11,10,9,.6)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.55);
+      gr=g.createLinearGradient(0,H-130,0,H); gr.addColorStop(0,'rgba(11,10,9,0)'); gr.addColorStop(1,'rgba(11,10,9,.85)'); g.fillStyle=gr; g.fillRect(0,H-130,W,130); }
+    else if(house){ const s=W/house.width; g.drawImage(house,0,H-house.height*s*0.62,W,house.height*s);
       const gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,'#0b0a09'); gr.addColorStop(.55,'rgba(11,10,9,.9)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.5); }
-    if(lettering){ const lh=300, lw=lettering.width*lh/lettering.height; g.drawImage(lettering,(W-lw)/2,54,lw,lh); }
+    if(art){ g.fillStyle='#f1f1ef'; const n=[...v.title].length; vtext(g,v.title,W-92,54,n>4?50:58,n>4?8:10,300); }
+    else if(lettering){ const lh=300, lw=lettering.width*lh/lettering.height; g.drawImage(lettering,(W-lw)/2,54,lw,lh); }
     else { g.fillStyle='#f1f1ef'; vtext(g,v.title,W/2,70,110,10); }
     g.fillStyle='rgba(241,241,239,.75)'; g.font='20px "Noto Serif KR"'; g.textAlign='center'; g.fillText(v.author,W/2,H-46);
   } else {
