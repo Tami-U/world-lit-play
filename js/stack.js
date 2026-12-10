@@ -148,8 +148,8 @@ function size(){
   // 첫 화면에서는 책이 바닥에 윗부분만 내밀고 있다가, 내리면 제자리로 올라온다
   if(VB&&capPending){ capPending=false;                          // 저자·제목은 책 바로 아래, 책 왼쪽 끝에 맞춘다
     const s=1.22*fit, hw=BW*s/2/Hv*hL*.95, hh=BH*s/2/Hv*hL, mx=w/2+cx/Hv*hL, my=(.5-stageY/Hv)*hL;
-    info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(hw*2)+'px'; info.style.top=Math.round(my+hh+(wide?30:22))+'px'; info.style.right='auto';
-    const at=Math.round(my+hh+(wide?30:22))+(wide?78:70); Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',width:Math.round(hw*2)+'px',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
+    info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(hw*2)+'px'; info.style.top=Math.round(my+hh+24)+'px'; info.style.right='auto';
+    const at=Math.round(my+hh+24)+(info.offsetHeight||56)+24; Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',width:Math.round(hw*2)+'px',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
   { const sl=document.querySelector('.shelfline'), slB=sl?sl.getBoundingClientRect().bottom+scrollY+24:0;   // 첫 화면에 걸친 책은 목차 아래로만 (화면이 짧으면 가려진다)
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:92)),slB)/hL)*Hv; }
 }
