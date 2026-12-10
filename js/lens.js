@@ -40,9 +40,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     return true;
   };
   // 첫 화면 글자를 글자 하나하나 제자리에 다시 찍는다(알파만 쓴다)
-  const PEEK = new URLSearchParams(location.search).get('lens') === 'peek';
+  const PEEK = new URLSearchParams(location.search).get('lens') !== 'off';   // 맛보기 렌즈가 기본
   // 원 안에 문장을 줄마다 현 길이에 맞춰 가운데로 앉힌다
-  const sentence = (x, text, cx, cy, r) => {
+  const sentence = (x, text, cx, cy, r, t) => {   // t: 나타나기 시작한 뒤 흐른 ms (없으면 다 보임)
     const words = text.split(' '); x.globalAlpha = 1;
     for (let fs = r * .34; fs > 3; fs *= .94) {
       x.font = `400 ${fs}px "Cormorant Garamond","Noto Serif KR",serif`; const lh = fs * 1.32;
@@ -52,24 +52,35 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
           const w = 2 * Math.sqrt(r * r - half * half); let line = '';
           while (k < words.length && x.measureText(line ? line + ' ' + words[k] : words[k]).width <= w) { line = line ? line + ' ' + words[k] : words[k]; k++; }
           lines.push([line, y]); }
-        if (k === words.length) { x.textAlign = 'center'; lines.forEach(([l, y]) => x.fillText(l, cx, cy + y + fs * .32)); x.textAlign = 'left'; return; }
+        if (k === words.length) { let wi = 0; const sp = x.measureText(' ').width;
+          lines.forEach(([l, y]) => { let px = cx - x.measureText(l).width / 2;
+            l.split(' ').forEach(w => { let p = t == null ? 1 : Math.min(1, Math.max(0, (t - wi * WGAP) / WDUR)); p = 1 - Math.pow(1 - p, 3);   // 단어가 하나씩 아래에서 올라온다
+              x.globalAlpha = p; x.fillText(w, px, cy + y + fs * .32 + (1 - p) * fs * .7); px += x.measureText(w).width + sp; wi++; }); });
+          x.globalAlpha = 1; return words.length; }
       }
     }
   };
+  let homeC = null;
+  const home = () => { const t = intro.querySelector('.shelfline [data-i]') || intro.querySelector('.shelfline span'); if (!t) return;   // 문진의 제자리 = 첫 제목 위
+    const ir = intro.getBoundingClientRect(), b = t.getBoundingClientRect(), D = lens.offsetWidth;
+    const l = b.left - ir.left + (b.width > D ? 0 : b.width / 2 - D / 2), tp = b.top - ir.top + b.height / 2 - D / 2;
+    Object.assign(lens.style, { left: l.toFixed(1) + 'px', top: tp.toFixed(1) + 'px', bottom: 'auto', right: 'auto' }); homeC = [l + D / 2, tp + D / 2]; };
+  const WGAP = 55, WDUR = 420, spots = {}; let pir = [0, 0], pc = null, px2 = null, sub = null, rise = null;
   const print = () => {
+    home();
     const D = lens.offsetWidth, pad = Math.ceil(D * .8), ir = intro.getBoundingClientRect();
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), dpr = Math.min(devicePixelRatio || 1, 2);
     let s = Math.min(dpr * 2, 4); const W0 = ir.width + pad * 2, H0 = ir.height + pad * 2;
     s = Math.min(s, max / W0, max / H0, Math.sqrt(12e6 / (W0 * H0)));
     const c2 = document.createElement('canvas'); c2.width = Math.round(W0 * s); c2.height = Math.round(H0 * s);
-    const x = c2.getContext('2d'); x.scale(s, s); x.translate(pad - ir.left, pad - ir.top); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+    const x = c2.getContext('2d'); pc = c2; px2 = x; pir = [ir.left, ir.top]; x.scale(s, s); x.translate(pad - ir.left, pad - ir.top); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
     const rg = document.createRange();
     const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) {
       const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
       /* 시안 ?lens=peek: 목차 제목 자리에는 제목 대신 그 권 원작 첫 문장을 찍는다(문진 안에서만 보인다) */
       const pk = PEEK && el.closest('.shelfline [data-i]');
-      if (pk) { if (pk.__done === c2) continue; pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { const r = pk.getBoundingClientRect(); sentence(x, v.first, r.left + r.width / 2, r.top + r.height / 2, D / 4.2 * .9); continue; } }
+      if (pk) { if (pk.__done === c2) continue; pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; sentence(x, v.first, r.left + r.width / 2, r.top + r.height / 2, D / 4.2 * .9); continue; } }
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
@@ -89,8 +100,21 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const k = Math.min(devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(D * k); gl.viewport(0, 0, cv.width, cv.height);
     ready = true; lens.classList.add('ready');
   };
+  /* 문진이 제목 위에 오면 그 권 첫 문장이 단어 단위로 떠오른다: 그 자리만 다시 찍어 올린다 */
+  const riseStep = now => {
+    if (!rise || !pc) return; const sp = spots[rise.i]; if (!sp) { rise = null; return; }
+    const t = now - rise.t0, end = (sp.n - 1) * WGAP + WDUR, k = T.s, pad = T.pad;
+    const R = sp.r + 2, X = Math.max(0, Math.floor((sp.x + pad - R) * k)), Y = Math.max(0, Math.floor((sp.y + pad - R) * k)), S = Math.ceil(R * 2 * k);
+    px2.save(); px2.setTransform(1, 0, 0, 1, 0, 0); px2.clearRect(X, Y, S, S); px2.restore();
+    px2.save(); px2.translate(pir[0], pir[1]);   // print 때의 좌표계(화면 좌표)에서 intro 기준으로
+    sentence(px2, sp.text, sp.x, sp.y, sp.r, t >= end ? null : t); px2.restore();
+    if (!sub) sub = document.createElement('canvas'); sub.width = sub.height = S; sub.getContext('2d').drawImage(pc, X, Y, S, S, 0, 0, S, S);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, X, Y, gl.RGBA, gl.UNSIGNED_BYTE, sub); lastKey = '';
+    if (t >= end) rise = null;
+  };
   const paperRGB = () => { const m = getComputedStyle(root).getPropertyValue('--paper').trim().match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(h => parseInt(h, 16) / 255) : [.953, .941, .91]; };
-  let tx = 0, ty = 0, cx = 0, cy = 0, hovering = false, dragging = false, lastKey = '';
+  let away = false, awT = 0; let tx = 0, ty = 0, cx = 0, cy = 0, hovering = false, dragging = false, lastKey = '', ps = 1, pt = 1, overI = null;
   const draw = () => {
     if (!ready) return;
     const lr = lens.getBoundingClientRect(), ir = intro.getBoundingClientRect(), D = lr.width;
@@ -106,17 +130,24 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const lr = lens.getBoundingClientRect(), ir = intro.getBoundingClientRect();   // 문진의 제자리(옮기기 전)를 화면 좌표로 잰다
     return [Math.min(Math.max(x, -D * .25), w - D * .75) - (lr.left - cx - ir.left), Math.min(Math.max(y, -D * .25), h - D * .6) - (lr.top - cy - ir.top)]; };
   const follow = e => { const h = intro.getBoundingClientRect(), D = lens.offsetWidth; [tx, ty] = clampTo(e.clientX - h.left - D / 2, e.clientY - h.top - D / 2); };
-  intro.addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true; follow(e); });
-  intro.addEventListener('pointerleave', () => { if (dragging) return; hovering = false; tx = 0; ty = 0; });
+  intro.addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true; follow(e);
+    if (PEEK) { const o = titles().find(el => { const b = el.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }); if (o) { const b = o.getBoundingClientRect(); tx += (b.left + b.right) / 2 - e.clientX; ty += (b.top + b.bottom) / 2 - e.clientY; } } });   // 제목 위에서는 문진이 제목 한가운데로 붙는다(문장이 다 보이게)
+  intro.addEventListener('pointerleave', e => { if (dragging || e.pointerType !== 'mouse') return; hovering = false; tx = 0; ty = 0; });
   lens.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; dragging = true; lens.setPointerCapture(e.pointerId); lens.classList.add('held'); e.preventDefault(); });
   lens.addEventListener('pointermove', e => { if (dragging) follow(e); });
-  const drop = () => { dragging = false; lens.classList.remove('held'); tx = 0; ty = 0; };   // 손을 떼면 제자리(첫 제목 위)로 천천히 돌아온다
+  const titles = () => [...intro.querySelectorAll('.shelfline [data-i]')];
+  const over = () => { const r = lens.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; let best, bd = 1e9; titles().forEach(el => { const b = el.getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top - 8 || y > b.bottom + 8) return; const d = Math.hypot(x - (b.left + b.right) / 2, y - (b.top + b.bottom) / 2); if (d < bd) { bd = d; best = el; } }); return best; };
+  window.__lensOver = over;
+  window.__lensPress = cb => { if (reduce) return cb(); pt = .9; setTimeout(() => { pt = 1; }, 150); setTimeout(cb, 300); };   // 종이를 꾹 눌렀다 놓고 넘어간다
+  const drop = () => { dragging = false; lens.classList.remove('held'); const o = over(); if (!o || o === titles()[0]) { tx = 0; ty = 0; } else { const b = o.getBoundingClientRect(), r = lens.getBoundingClientRect(); tx = cx + (b.left + b.right) / 2 - (r.left + r.width / 2); ty = cy + (b.top + b.bottom) / 2 - (r.top + r.height / 2); } };   // 다른 제목 위에 놓으면 거기 머문다(탭하면 그 권으로). 아니면 제자리로 돌아온다   // 손을 떼면 제자리(첫 제목 위)로 천천히 돌아온다
   lens.addEventListener('pointerup', drop); lens.addEventListener('pointercancel', drop);
   const loop = () => {
     const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;
     if (Math.abs(tx - cx) < .02) cx = tx; if (Math.abs(ty - cy) < .02) cy = ty;
-    lens.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)`;
-    root.classList.toggle('lens-away', Math.hypot(cx, cy) > lens.offsetWidth * .4);   // 문진이 떠나면 첫 제목도 다른 제목과 같은 크기로
+    ps += (pt - ps) * .32; if (Math.abs(pt - ps) < .001) ps = pt;
+    lens.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)` + (ps !== 1 ? ` scale(${ps.toFixed(4)})` : '');
+    if (PEEK && ready && !reduce) { const o = over(), i = o ? o.dataset.i : null; if (i !== overI) { overI = i; if (i != null && spots[i]) rise = { i, t0: performance.now() }; } riseStep(performance.now()); }
+    { const aw = Math.hypot(cx, cy) > lens.offsetWidth * .4; if (aw !== away) { away = aw; root.classList.toggle('lens-away', aw); } }   // 문진이 떠나면 첫 제목도 다른 제목과 같은 크기로
     draw(); requestAnimationFrame(loop);
   };
   const okGL = initGL(); if (!okGL) lens.style.display = 'none';

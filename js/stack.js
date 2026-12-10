@@ -225,7 +225,7 @@ document.querySelectorAll('.shelfline [data-i]').forEach(el=>{ const go=()=>{ tr
   el.addEventListener('click',go); el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); go(); } }); });
 { const ln=document.querySelector('.lens'), first=document.querySelector('.shelfline [data-i]'); let p0=null;
   if(ln&&first){ ln.addEventListener('pointerdown',e=>{ p0=[e.clientX,e.clientY]; });
-    ln.addEventListener('pointerup',e=>{ if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<8) first.click(); p0=null; }); } }
+    ln.addEventListener('pointerup',e=>{ if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<8) { const t=(window.__lensOver&&window.__lensOver())||first; window.__lensPress?window.__lensPress(()=>t.click()):t.click(); } p0=null; }); } }
 addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.classList.contains('finding')) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
   if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round((scrollY-heroH)/STEP())+d); });
 
