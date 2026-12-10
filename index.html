@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1211j">
+<link rel="modulepreload" href="js/stack.min.js?v=1211k">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -276,17 +276,6 @@ html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
 .vc .act a.sub{border-bottom:1px solid var(--ink)!important;padding-bottom:4px}
 @media(min-width:900px){.vc .body{margin-top:var(--s3)}.cta{margin-top:var(--s4)}}
 
-/* 플레이 버튼 시안 ?v=c&btn=a|b|c  (검정 네모 대신) */
-/* a 큰 글자: 상자 없이 제목급 명조 + 굵은 밑줄, 누르면 밑줄이 왼쪽에서 다시 그어진다 */
-.ba .cta,.ba.vc .act a:not(.sub){background:none!important;color:var(--ink)!important;padding:0 0 6px!important;line-height:40px!important;font-size:28px!important;font-weight:300;letter-spacing:.04em!important;border:0;background-image:linear-gradient(var(--ink),var(--ink))!important;background-repeat:no-repeat!important;background-size:100% 2px!important;background-position:0 100%!important;transition:background-size .5s cubic-bezier(.2,.7,.2,1)!important;transform:none!important}
-.ba .cta:active,.ba.vc .act a:not(.sub):active{background-size:0 2px!important;opacity:1}
-/* b 테두리: 가는 선 상자, 누르면 먹이 아래에서 차오른다 */
-.bb .cta,.bb.vc .act a:not(.sub){background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 100%/100% 0!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink);transition:background-size .35s cubic-bezier(.2,.7,.2,1),color .35s!important;transform:none!important}
-.bb .cta:hover,.bb .cta:active,.bb.vc .act a:not(.sub):hover,.bb.vc .act a:not(.sub):active{background-size:100% 100%!important;color:var(--paper)!important;opacity:1}
-/* c 표지의 붉은 사선: 큰 글자 위로 표지 제목과 같은 붉은 실선이 지나간다 */
-.bc .cta,.bc.vc .act a:not(.sub){background:none!important;color:var(--ink)!important;padding:0 4px!important;line-height:44px!important;font-size:28px!important;font-weight:300;letter-spacing:.08em!important;border:0;position:relative;transform:none!important}
-.bc .cta::after,.bc.vc .act a:not(.sub)::after{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:1px;background:#b3261e;transform:rotate(-24deg) scaleX(1);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-.bc .cta:active::after,.bc.vc .act a:not(.sub):active::after{transform:rotate(-24deg) scaleX(.2)}
 .cta i,.cta b,.act a b,.act a i{display:none;font-style:normal}
 /* 플레이 버튼 ?btn=p : 스포티파이의 둥근 재생 버튼(누구나 아는 모양, 엄지 크기, 눌리면 들어갔다 튀어나옴). 글자와 자리는 세이타로처럼 여백으로만. */
 .bp .cta,.bp.vc .act a{background:none!important;border:0!important;padding:0!important;color:var(--ink)!important;text-decoration:none;letter-spacing:.02em!important;transform:none!important;line-height:1!important;font-size:13px!important;-webkit-tap-highlight-color:transparent}
@@ -308,32 +297,6 @@ html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
 .bp.vc .act a i{align-self:end;padding-bottom:3px}
 .bp.vc .act a.sub{align-self:start;margin:0!important;padding:5px 0!important}
 .bp.vc .act em{grid-column:1/3}
-/* ?btn=t : 글자만 (세이타로 공홈 메뉴처럼 단어와 여백뿐) */
-.bt .cta,.bt.vc .act a{background:none!important;border:0!important;padding:0!important;color:var(--ink)!important;text-decoration:none;transform:none!important;-webkit-tap-highlight-color:transparent}
-.bt .cta,.bt.vc .act a:not(.sub){font-size:34px!important;font-weight:300;line-height:48px!important;letter-spacing:.02em!important;transition:font-weight .2s}
-.bt .cta:active,.bt.vc .act a:not(.sub):active{font-weight:600;opacity:1}
-.bt.vc .act{align-items:baseline;gap:28px!important}
-.bt.vc .act a.sub{font-size:13px!important}
-/* 플레이 버튼 디벨롭 ?btn=a1 (목록과 같은 줄 문법) | a2 (밑줄이 책 끝까지 가는 화살) */
-.ba1 .cta,.ba1.vc .act a{display:flex!important;justify-content:space-between;align-items:baseline;background:none!important;color:var(--ink)!important;padding:0!important;border:0!important;border-top:1px solid var(--ink)!important;transform:none!important;text-decoration:none;position:relative;letter-spacing:.02em!important;transition:color .35s!important}
-.ba1 .cta,.ba1.vc .act a:not(.sub){font-size:24px!important;font-weight:300;line-height:60px!important;border-top-width:2px!important}
-.ba1.vc .act{display:block!important}
-.ba1.vc .act a.sub{font-size:13px!important;line-height:44px!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
-.ba1 .cta i,.ba1.vc .act a i{display:block;font-size:13px;letter-spacing:.02em}
-.ba1 .cta i::after,.ba1.vc .act a:not(.sub) i::after,.ba1.vc .act a.sub::after{content:"\2197";font-family:"Cormorant Garamond",serif;font-size:18px;margin-left:10px;display:inline-block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
-.ba1 .cta::before,.ba1.vc .act a:not(.sub)::before{content:"";position:absolute;inset:-2px -12px 0;background:var(--ink);transform:scaleY(0);transform-origin:0 0;transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:-1}
-.ba1 .cta:hover,.ba1 .cta:active,.ba1.vc .act a:not(.sub):hover,.ba1.vc .act a:not(.sub):active{color:var(--paper)!important;opacity:1}
-.ba1 .cta:hover::before,.ba1 .cta:active::before,.ba1.vc .act a:not(.sub):hover::before,.ba1.vc .act a:not(.sub):active::before{transform:none}
-.ba1 .cta:hover i::after,.ba1.vc .act a:hover i::after{transform:translate(3px,-3px)}
-.ba1 .cta{display:inline-flex!important;min-width:min(100%,360px);gap:32px;z-index:3}.ba1 .cta span,.ba1.vc .act a span{white-space:nowrap}
-.ba2 .cta,.ba2.vc .act a:not(.sub){display:flex!important;align-items:center;gap:20px;background:none!important;color:var(--ink)!important;padding:0!important;border:0!important;font-size:28px!important;font-weight:300;line-height:48px!important;letter-spacing:.04em!important;transform:none!important;text-decoration:none}
-.ba2 .cta span,.ba2.vc .act a:not(.sub) span{flex:none}
-.ba2 .cta::after,.ba2.vc .act a:not(.sub)::after{content:"";flex:1;height:11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='11' viewBox='0 0 8 11'%3E%3Cpath d='M1.5 .7 7 5.5 1.5 10.3' fill='none' stroke='%23171716' stroke-width='1.1'/%3E%3C/svg%3E") right center/8px 11px no-repeat,linear-gradient(var(--ink),var(--ink)) left center/calc(100% - 1px) 1px no-repeat;transition:margin .45s cubic-bezier(.2,.7,.2,1)}
-.ba2 .cta:hover::after,.ba2.vc .act a:not(.sub):hover::after{margin-right:-10px}
-.ba2 .cta:active,.ba2.vc .act a:not(.sub):active{opacity:.5}
-.ba2.vc .act{display:block!important}
-.ba2.vc .act a.sub{display:inline-block;margin-top:10px;font-size:13px!important}
-.ba2 .cta{width:min(100%,360px)}
 /* 목차 세 제목은 같은 크기·같은 왼쪽·같은 줄 간격. 문진이 어디 있든 줄 배치는 그대로다(문진 자리는 lens.js 가 첫 제목 위로 잡는다). */
 html .shelfline span:first-child{display:block!important;width:auto!important;height:auto!important;line-height:inherit!important;font-size:inherit!important;text-align:left!important;transform:none!important;color:inherit;white-space:nowrap}
 @media(min-width:900px){html .shelfline span:first-child{display:inline!important}}
@@ -352,6 +315,13 @@ html.vc .info .title{margin-top:8px}
 html .pub{padding-bottom:48px}html .publab{margin-bottom:24px}html .flow li{line-height:32px}html .pubask{margin-top:48px;gap:8px}html .totop{margin-top:48px}
 /* 동작 줄이기 */
 .rm *,.rm *::before,.rm *::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* 목록은 번호·선 없이 여백과 글자 농도로만 (세이타로: 장식 선 없이 위계) */
+.vb .vlist li,.vb .vlist li.now{border-top:0}.vb .vlist b{display:none}.vb .vlist li{line-height:28px}
+.fres li,.fres li.on{border-bottom:0}.fres b{display:none}.fres li{color:var(--sub)}.fres li.on{color:var(--ink)}.fres li.on u{color:var(--ink)}.fres mark{box-shadow:none;font-weight:600}.fres{padding-top:8px}
+html .flow{display:flex;flex-wrap:wrap;font-size:22px!important;font-weight:300;letter-spacing:.02em!important}
+html .flow li,html .flow li:last-child{border:0;display:block;line-height:32px}html .flow li::before{content:none}
+html .flow li+li::before{content:"\00b7";display:inline;width:auto;padding:0 12px;color:var(--sub);font-family:inherit}
 </style>
 </head>
 <body>
@@ -397,9 +367,9 @@ html .pub{padding-bottom:48px}html .publab{margin-bottom:24px}html .flow li{line
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script src="js/i18n.js?v=1211j"></script>
+<script src="js/i18n.js?v=1211k"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/lens.js?v=1211j"></script>
-<script type="module" src="js/stack.js?v=1211j"></script>
+<script src="js/lens.js?v=1211k"></script>
+<script type="module" src="js/stack.js?v=1211k"></script>
 </body>
 </html>

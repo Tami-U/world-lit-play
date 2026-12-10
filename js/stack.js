@@ -4,8 +4,8 @@ import * as THREE from './vendor/three.module.js';
 const L = window.WLP, T = L.T, F = L.font, EN = L.lang==='en';
 const REAL = L.vols;
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
-const VB = new URLSearchParams(location.search).get('v')!=='a';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
-if(new URLSearchParams(location.search).get('s')!=='10') document.documentElement.classList.add('s13');   // 작은 글자는 13px 검정 (타미 확정)
+const VB = true;   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
+document.documentElement.classList.add('s13');   // 작은 글자는 13px 검정 (타미 확정)
 const p2n = n => String(n).padStart(2,'0');
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
 const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', blank:true };
@@ -138,7 +138,7 @@ function size(){
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
-  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:258+(document.documentElement.classList.contains('ba1')?52:0)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
+  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:258):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
     far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect;

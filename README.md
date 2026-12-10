@@ -2,8 +2,8 @@
 
 읽기 전에, 십 분만 살아 보는 고전. 전집 허브 사이트(정적 페이지, GitHub Pages).
 
-- `index.html` 한 장, `css/site.css`, `js/site.js`
-- 권 추가: `js/site.js` 의 `VOLS` 에 한 줄, `index.html` 의 책등(`.sp`) 하나
+- `index.html` 한 장(스타일 포함), `js/i18n.js`(한·영·일), `js/lens.js`(문진), `js/stack.js`(책장)
+- 권 추가: `js/stack.js` 의 `REAL` 에 한 줄, 표지 한 장(`img/covers/`)
 - 제1권 「변신」: https://tami-u.github.io/MET_Metamorphosis_web/
 
 ## 책장 스크립트 빌드
