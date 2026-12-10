@@ -156,6 +156,16 @@ function text(i){
 }
 act.style.transition='opacity .5s';
 
+/* ── 진행 막대: 전집에서 지금 어디쯤인지 ── */
+const rail=$('rail'), knob=$('knob'), lab=$('lab'); let labI=-1;
+for(let k=0;k<=8;k++){ const t=document.createElement('i'); t.style.top=(k/8*100)+'%'; rail.insertBefore(t,knob); }
+function progress(){
+  const y=cur/Math.max(1,TOTAL-1)*rail.clientHeight;
+  lab.style.transform='translateY('+y.toFixed(1)+'px)';
+  knob.style.transform='translateY('+y.toFixed(1)+'px) scaleY('+(1+Math.min(.7,Math.abs(vel)*7)).toFixed(3)+')';   // 빨리 넘길수록 표식이 늘어난다
+  const i=Math.round(cur); if(i!==labI){ labI=i; lab.innerHTML='<b>'+roman(i+1)+'</b>'+(vol(i).title||'준비 중'); }
+}
+
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
@@ -169,6 +179,7 @@ function frame(now){
     skin(m,i); place(m,i-cur,now/1000);
   }
   if(Math.abs(target-cur)<.35) text(Math.round(target));
+  progress();
   R.render(scene,cam); requestAnimationFrame(frame);
 }
 
