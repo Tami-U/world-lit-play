@@ -184,10 +184,23 @@ html,body{touch-action:pan-y pinch-zoom}
 }
 @media(max-width:899px){.vb .act{bottom:124px}}
 @media(max-width:899px){.vb .info .vol{display:none}}
-/* 비교용 (?s=13): 작은 글자를 13px 검정으로 */
+/* 작은 글자는 13px 검정 */
+.s13 .vlist li{white-space:nowrap;overflow:hidden}
+.s13 .vlist span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.s13 .vlist i{flex:none;padding-left:8px}
 .s13 .lang,.s13 .ask,.s13 .vlist,.s13 .vlist b,.s13 .vol,.s13 .vol i,.s13 .act,.s13 .publab,.s13 .flow,.s13 .pubask,.s13 .totop,.s13 .info .row:nth-of-type(1){font-size:13px!important;letter-spacing:.02em!important;color:var(--ink)!important}
 .s13 .lang a,.s13 .act a.sub,.s13 .vlist li{color:var(--ink)}
 .s13 .vlist li:not(.now){color:var(--sub)}
+/* 폰 맨 위: 첫 줄은 문의·언어, 전집명은 그 아래 따로 */
+@media(max-width:899px){
+ .hero>.ask{top:22px}.hero>.lang{top:18px}
+ .brand{top:66px;left:var(--m);right:auto;text-align:left}
+ .brand small{display:none}
+ .hero{padding-top:148px}
+}
+.shelfline span{cursor:pointer;transition:color .4s;outline:none}
+.shelfline span:hover,.shelfline span:focus-visible{color:var(--ink)}
+.shelfline span:active{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -230,6 +243,5 @@ html,body{touch-action:pan-y pinch-zoom}
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="js/lens.js"></script>
 <script type="module" src="js/stack.js"></script>
-<script src="js/fx.js"></script>
 </body>
 </html>
