@@ -1,0 +1,163 @@
+import * as THREE from './vendor/three.module.js';
+
+/* ── 권 목록. 4권부터는 책장 길이를 보여주려는 자리 표시(준비 중)다. ── */
+const GAME = 'https://tami-u.github.io/MET_Metamorphosis_web/';
+const REAL = [
+  { title:'변신', author:'프란츠 카프카', year:'1915', orig:'Die Verwandlung', line:'어느 날 아침, 가족의 자리에서 십 분.', play:GAME, read:'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent('변신 카프카'), dark:true },
+  { title:'동물농장', author:'조지 오웰', year:'1945', orig:'Animal Farm', line:'준비 중입니다.', art:'' }   /* art: 표지 그림 경로(img/covers/02.jpg). 비워 두면 공통 표지 */,
+  { title:'오디세이아', author:'호메로스', year:'기원전 8세기경', orig:'Odysseia', line:'준비 중입니다.', art:'' },
+];
+const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
+const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
+const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', line:'준비 중입니다.', blank:true };
+const roman = n => { const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s=''; for(const [v,r] of m) while(n>=v){s+=r;n-=v;} return s; };
+
+/* ── 표지·책등 그림 (캔버스) ── */
+const W=512, H=742, SW=72;
+const img = src => new Promise(r => { const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
+let house, lettering; const arts={};
+function grain(g,w,h,a){ const d=g.getImageData(0,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*a; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,0,0); }
+function vtext(g,t,x,y,size,gap){ g.font=size+'px "Song Myung"'; g.textAlign='center'; g.textBaseline='top'; [...t].forEach((c,k)=>g.fillText(c,x,y+k*(size+gap))); }
+function cover(i){
+  const v=vol(i), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  if(v.dark){
+    g.fillStyle='#0b0a09'; g.fillRect(0,0,W,H);
+    if(house){ const s=W/house.width; g.drawImage(house,0,H-house.height*s*0.62,W,house.height*s);
+      const gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,'#0b0a09'); gr.addColorStop(.55,'rgba(11,10,9,.9)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.5); }
+    if(lettering){ const lh=300, lw=lettering.width*lh/lettering.height; g.drawImage(lettering,(W-lw)/2,54,lw,lh); }
+    else { g.fillStyle='#f1f1ef'; vtext(g,v.title,W/2,70,110,10); }
+    g.fillStyle='rgba(241,241,239,.75)'; g.font='20px "Noto Serif KR"'; g.textAlign='center'; g.fillText(v.author,W/2,H-46);
+  } else {
+    g.fillStyle='#e9e8e3'; g.fillRect(0,0,W,H);
+    g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,W,150);
+    g.strokeStyle='rgba(23,23,22,.55)'; g.lineWidth=1.5; g.strokeRect(28,28,W-56,H-56-150+28);
+    const art=v.art&&arts[v.art];
+    if(art){ const s=Math.max(W/art.width,(H-150)/art.height), w=art.width*s, h=art.height*s; g.save(); g.beginPath(); g.rect(0,0,W,H-150); g.clip(); g.drawImage(art,(W-w)/2,(H-150-h)/2,w,h);
+      const gr=g.createLinearGradient(0,0,0,H*.6); gr.addColorStop(0,'rgba(11,10,9,.78)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.6); g.restore(); }
+    g.fillStyle=art?'#f1f1ef':'#171716';
+    if(v.title){ const n=[...v.title].length, size=n>4?78:96; vtext(g,v.title,W/2,84,size,12); }
+    else { g.font='italic 60px "Cormorant Garamond"'; g.textAlign='center'; g.fillStyle='rgba(23,23,22,.45)'; g.fillText(roman(i+1),W/2,250); }
+    g.fillStyle='#f1f1ef'; g.textAlign='center';
+    g.font='22px "Noto Serif KR"'; g.fillText(v.author||'준비 중',W/2,H-86);
+    g.font='15px "Cormorant Garamond"'; g.fillText('WORLD LITERATURE PLAY COLLECTION  ·  '+roman(i+1),W/2,H-48);
+    grain(g,W,H,10);
+  }
+  return tex(c);
+}
+function spine(i){
+  const v=vol(i), c=document.createElement('canvas'); c.width=SW; c.height=H; const g=c.getContext('2d');
+  g.fillStyle=v.dark?'#0b0a09':'#e4e3de'; g.fillRect(0,0,SW,H);
+  if(!v.dark){ g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,SW,150); }
+  g.fillStyle=v.dark?'#f1f1ef':'#171716';
+  if(v.title) vtext(g,v.title,SW/2,60,38,8);
+  g.fillStyle=v.dark?'rgba(241,241,239,.7)':'#f1f1ef'; g.font='italic 22px "Cormorant Garamond"'; g.textAlign='center'; g.fillText(roman(i+1),SW/2,H-60);
+  return tex(c);
+}
+function pages(vertical){
+  const c=document.createElement('canvas'); c.width=vertical?64:512; c.height=vertical?512:64; const g=c.getContext('2d');
+  g.fillStyle='#f4f2ea'; g.fillRect(0,0,c.width,c.height);
+  for(let k=0;k<64;k+=2){ g.fillStyle='rgba(120,112,96,'+(.10+Math.random()*.16)+')'; vertical?g.fillRect(k,0,1,512):g.fillRect(0,k,512,1); }
+  return tex(c);
+}
+function tex(c){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
+
+/* ── 장면 ── */
+const canvas=document.getElementById('gl');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(28,1,.1,100);
+scene.add(new THREE.AmbientLight(0xffffff,1.55));
+const sun=new THREE.DirectionalLight(0xffffff,1.9); sun.position.set(-3.2,5,10); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.radius=14; sun.shadow.blurSamples=24; sun.shadow.bias=-.0004;
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:8,bottom:-8,near:1,far:40}); scene.add(sun);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(80,40),new THREE.ShadowMaterial({opacity:.13})); wall.position.z=-.75; wall.receiveShadow=true; scene.add(wall);
+
+const BW=2, BH=2.9, BD=.3;
+const geo=new THREE.BoxGeometry(BW,BH,BD);
+const edgeV=pages(true), edgeH=pages(false);
+const POOL=13, books=[];
+for(let k=0;k<POOL;k++){
+  const mats=[0,1,2,3,4,5].map(()=>new THREE.MeshStandardMaterial({roughness:.82,metalness:0}));
+  mats[0].map=edgeV; mats[2].map=edgeH; mats[3].map=edgeH;            // 배·머리·밑: 종이 단면
+  const m=new THREE.Mesh(geo,mats); m.castShadow=true; m.receiveShadow=true; m.userData.i=-1; scene.add(m); books.push(m);
+}
+const cache=new Map();
+function skin(m,i){
+  if(m.userData.i===i) return; m.userData.i=i;
+  if(!cache.has(i)) cache.set(i,{c:cover(i),s:spine(i)});
+  const t=cache.get(i), v=vol(i), back=v.dark?0x0b0a09:0xe4e3de;
+  m.material[4].map=t.c; m.material[4].color.set(0xffffff);         // 앞표지 (+z)
+  m.material[1].map=t.s; m.material[1].color.set(0xffffff);         // 책등 (−x)
+  m.material[5].map=null; m.material[5].color.set(back);            // 뒤표지
+  m.material.forEach(x=>x.needsUpdate=true);
+}
+
+/* ── 스크롤: 값은 바로 쓰지 않고 한 박자 늦게 따라간다 ── */
+const STEP=()=>innerWidth<900?150:220;
+const run=document.getElementById('run');
+let cur=0, vel=0, wide=true, idle;
+function size(){
+  const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; wide=w>=900;
+  cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
+  run.style.height=(TOTAL-1)*STEP()+h+'px';
+}
+addEventListener('resize',size);
+addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ const t=Math.round(scrollY/STEP())*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },160); },{passive:true});
+
+const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
+function place(m,d,t){
+  const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
+  const gap=wide?1.3:.95, first=wide?2.25:1.62;
+  const x=(wide?.5:0)+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap);
+  m.position.set(x, (wide?-.1:-.55)+near*.12+Math.sin(t*.9+m.userData.i)*.025*near, -ss(0,1,a)*.5-Math.max(0,a-1)*.05);
+  m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
+  m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
+  const out=wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
+  m.scale.setScalar((.92+near*.3)*Math.max(.001,out));
+  m.visible=a<6.6&&out>.01;
+}
+
+/* ── 글자: 책이 자리 잡은 뒤 줄 단위로 뒤따라 온다 ── */
+const $=id=>document.getElementById(id);
+const info=$('info'), side=$('side'), act=$('act');
+let shown=-1, sw;
+function words(i){
+  const v=vol(i);
+  $('t-vol').textContent='제'+(i+1)+'권  ·  Vol. '+roman(i+1);
+  $('t-title').textContent=v.title||'준비 중';
+  $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
+  $('t-line').textContent=v.line;
+  act.innerHTML=v.play?`<a href="${v.play}">플레이</a><a class="sub" href="${v.read}" target="_blank" rel="noopener">원작 읽기</a>`:'<em>준비 중</em>';
+  $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
+  [...info.querySelectorAll('.ln>span'),...side.querySelectorAll('.ln>span')].forEach((e,k)=>e.style.transitionDelay=(k*55)+'ms');
+}
+function text(i){
+  if(i===shown) return; shown=i;
+  info.classList.remove('on'); side.classList.remove('on'); act.style.opacity=0;
+  clearTimeout(sw); sw=setTimeout(()=>{ words(i); requestAnimationFrame(()=>{ info.classList.add('on'); side.classList.add('on'); act.style.opacity=1; }); },260);
+}
+act.style.transition='opacity .5s';
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const target=Math.min(TOTAL-1,Math.max(0,scrollY/STEP()));
+  const prev=cur; cur+=(target-cur)*(1-Math.exp(-dt*7.5));
+  vel+=((cur-prev)-vel)*(1-Math.exp(-dt*10));
+  const c=Math.round(cur);
+  for(let i=c-6;i<=c+6;i++){
+    const m=books[((i%POOL)+POOL)%POOL];
+    if(i<0||i>=TOTAL){ m.visible=false; continue; }
+    skin(m,i); place(m,i-cur,now/1000);
+  }
+  if(Math.abs(target-cur)<.35) text(Math.round(target));
+  R.render(scene,cam); requestAnimationFrame(frame);
+}
+
+(async()=>{
+  [house,lettering]=await Promise.all([img('img/house.jpg'),img('img/titleV_light.png')]);
+  await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
+  try{ await Promise.all([document.fonts.load('96px "Song Myung"','변신동물농장오디세이아'),document.fonts.load('22px "Noto Serif KR"','준비 중'),document.fonts.load('italic 60px "Cormorant Garamond"','IVXL')]); }catch(e){}
+  size(); requestAnimationFrame(frame); window.__ready=true;
+})();
