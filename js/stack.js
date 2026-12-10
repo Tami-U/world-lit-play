@@ -17,7 +17,7 @@ const W=512, H=742, SW=72;
 const img = src => new Promise(r => { const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
 let house, lettering; const arts={};
 function grain(g,w,h,a){ const d=g.getImageData(0,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*a; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,0,0); }
-function vtext(g,t,x,y,size,gap){ g.font=size+'px "Song Myung"'; g.textAlign='center'; g.textBaseline='top'; [...t].forEach((c,k)=>g.fillText(c,x,y+k*(size+gap))); }
+function vtext(g,t,x,y,size,gap,wt=200){ g.font=wt+' '+size+'px "Noto Serif KR"'; g.textAlign='center'; g.textBaseline='top'; [...t].forEach((c,k)=>g.fillText(c,x,y+k*(size+gap))); }
 function cover(i){
   const v=vol(i), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   if(v.dark){
@@ -49,7 +49,7 @@ function spine(i){
   g.fillStyle=v.dark?'#0b0a09':'#e4e3de'; g.fillRect(0,0,SW,H);
   if(!v.dark){ g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,SW,150); }
   g.fillStyle=v.dark?'#f1f1ef':'#171716';
-  if(v.title) vtext(g,v.title,SW/2,60,38,8);
+  if(v.title) vtext(g,v.title,SW/2,60,36,8,400);
   g.fillStyle=v.dark?'rgba(241,241,239,.7)':'#f1f1ef'; g.font='italic 22px "Cormorant Garamond"'; g.textAlign='center'; g.fillText(roman(i+1),SW/2,H-60);
   return tex(c);
 }
@@ -158,6 +158,6 @@ function frame(now){
 (async()=>{
   [house,lettering]=await Promise.all([img('img/house.jpg'),img('img/titleV_light.png')]);
   await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
-  try{ await Promise.all([document.fonts.load('96px "Song Myung"','변신동물농장오디세이아'),document.fonts.load('22px "Noto Serif KR"','준비 중'),document.fonts.load('italic 60px "Cormorant Garamond"','IVXL')]); }catch(e){}
+  try{ await Promise.all([document.fonts.load('200 96px "Noto Serif KR"','변신동물농장오디세이아'),document.fonts.load('400 36px "Noto Serif KR"','변신동물농장오디세이아'),document.fonts.load('22px "Noto Serif KR"','준비 중'),document.fonts.load('italic 60px "Cormorant Garamond"','IVXL')]); }catch(e){}
   size(); requestAnimationFrame(frame); window.__ready=true;
 })();

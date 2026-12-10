@@ -6,7 +6,7 @@
 <title>세계문학 플레이전집</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Serif+KR:wght@300;400;600&family=Song+Myung&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f1f1ef;--ink:#171716;--sub:#7b7a76;--line:#cfcec9;--m:20px}
 @media(min-width:900px){:root{--m:48px}}
@@ -17,14 +17,14 @@ body{overflow-x:hidden}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ui{position:fixed;inset:0;pointer-events:none}
 .ui a{pointer-events:auto;color:inherit}
-.brand{position:absolute;top:20px;left:0;right:0;text-align:center;font-family:"Song Myung",serif;font-size:15px;letter-spacing:.08em}
+.brand{position:absolute;top:20px;left:0;right:0;text-align:center;font-weight:400;font-size:14px;letter-spacing:.14em}
 .brand small{display:block;font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.28em;color:var(--sub);margin-top:4px}
 .info{position:absolute;left:var(--m);top:88px;width:min(280px,calc(100vw - 2*var(--m)))}
 .ln{display:block;overflow:hidden}
 .ln>span{display:block;transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .on .ln>span{transform:none}
 .vol{font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.22em;color:var(--sub)}
-.title{font-family:"Song Myung",serif;font-size:44px;line-height:1.15;margin:6px 0 14px}
+.title{font-weight:200;font-size:46px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 14px}
 .row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:7px 0 8px;font-size:13px}
 .row b{font-weight:400;font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.24em;color:var(--sub)}
 .row .ln:last-child{text-align:right}
@@ -36,10 +36,10 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .foot span:last-child{font-family:"Cormorant Garamond",serif;font-size:13px}
 @media(min-width:900px){
  .info{top:120px;width:300px}
- .title{font-size:64px}
+ .title{font-size:72px}
  .side{position:absolute;right:var(--m);top:120px;width:220px}
 }
-@media(max-width:899px){.side{display:none}.info{top:72px}.title{font-size:40px}}
+@media(max-width:899px){.side{display:none}.info{top:72px}.title{font-size:42px}}
 .side p{font-size:12.5px;line-height:1.9;color:var(--sub);border-top:1px solid var(--line);padding-top:8px}
 </style>
 </head>
