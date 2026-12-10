@@ -19,17 +19,22 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ui a{pointer-events:auto;color:inherit}
 .brand{position:absolute;top:20px;left:0;right:0;text-align:center;font-weight:400;font-size:14px;letter-spacing:.14em}
 .brand small{display:block;font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.28em;color:var(--sub);margin-top:4px}
-.info{position:absolute;left:var(--m);top:88px;width:min(280px,calc(100vw - 2*var(--m)))}
+.info{position:absolute;left:var(--m);top:88px;width:min(280px,calc(100vw - 2*var(--m)));opacity:0;transition:opacity .35s}
+.info.on{opacity:1}
+.info.blank .row{visibility:hidden}
 .ln{display:block;overflow:hidden}
 .ln>span{display:block;transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .on .ln>span{transform:none}
-.vol{font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.22em;color:var(--sub)}
+.vol{font-size:11px;letter-spacing:.24em;color:var(--sub)}
+.vol i{font-style:normal;font-family:"Cormorant Garamond",serif;font-size:13px;letter-spacing:.2em;margin-left:12px}
 .title{font-weight:200;font-size:46px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 14px}
 .row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:7px 0 8px;font-size:13px}
 .row b{font-weight:400;font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.24em;color:var(--sub)}
 .row .ln:last-child{text-align:right}
 .act{position:absolute;left:0;right:0;bottom:64px;display:flex;gap:28px;justify-content:center;font-size:15px;letter-spacing:.16em}
-.act a{text-decoration:none;padding-bottom:5px;border-bottom:1px solid var(--ink)}
+.act a{text-decoration:none;padding-bottom:5px;border-bottom:1px solid var(--ink);transition:letter-spacing .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.act a:hover{letter-spacing:.26em}
+.act a:active{opacity:.5}
 .act a.sub{border-color:transparent;color:var(--sub)}
 .act em{font-style:normal;color:var(--sub)}
 .foot{position:absolute;left:var(--m);right:var(--m);bottom:20px;display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:10px;font-size:11px;letter-spacing:.2em;color:var(--sub)}
@@ -37,18 +42,19 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media(min-width:900px){
  .info{top:120px;width:300px}
  .title{font-size:72px}
- .side{position:absolute;right:var(--m);top:120px;width:220px}
+ .title.long{font-size:56px}
+ .foot span:last-child{display:none}
 }
-@media(max-width:899px){.side{display:none}.info{top:72px}.title{font-size:42px}}
-.side p{font-size:12.5px;line-height:1.9;color:var(--sub);border-top:1px solid var(--line);padding-top:8px}
+@media(max-width:899px){.info{top:72px}.title{font-size:42px}.row{padding:5px 0 6px}}
+.foot span:first-child{transition:opacity .8s}
+.moved .foot span:first-child{opacity:0}
 .hero{position:relative;z-index:2;min-height:100vh;min-height:100svh;padding:112px var(--m) 0}
 .h1{font-size:28px;line-height:40px;font-weight:300;letter-spacing:.01em;position:relative}
 .body{font-size:15px;line-height:24px;margin-top:24px;max-width:30em}
 .ens{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:14px;line-height:24px;margin-top:8px;color:var(--sub)}
-.intro .cap{display:none}
 .down{position:absolute;left:var(--m);bottom:28px;font-size:11px;letter-spacing:.2em;color:var(--sub)}
 .intro{position:relative}
-.lens{position:absolute;z-index:5;display:block;width:168px;height:168px;left:150px;top:4px;border-radius:50%;opacity:0;touch-action:none;cursor:grab;
+.lens{position:absolute;z-index:5;display:block;width:168px;height:168px;left:calc(100% - 176px);top:96px;border-radius:50%;opacity:0;touch-action:none;cursor:grab;
  box-shadow:0 1px 2px rgba(30,26,20,.22),0 14px 18px -8px rgba(30,26,20,.34),0 38px 46px -22px rgba(30,26,20,.30);transition:opacity .9s ease,scale .35s var(--ease)}
 .lens.ready{opacity:1}.lens.held{scale:1.04}
 .lens canvas{display:block;width:100%;height:100%;border-radius:50%}
@@ -58,26 +64,38 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media(min-width:900px){
  .hero{padding-top:152px}
  .intro{max-width:620px}
- .intro .cap{display:block;font-size:12px;letter-spacing:.22em;color:var(--sub);margin-bottom:40px}
  .h1{font-size:44px;line-height:64px;letter-spacing:.02em;white-space:nowrap}
  .body{font-size:16px;line-height:32px;margin-top:32px}
  .ens{font-size:16px;margin-top:16px}
- .lens{width:280px;height:280px;left:230px;top:150px;cursor:default}
+ .lens{width:280px;height:280px;left:300px;top:96px;cursor:default}
 }
 #gl,.books{opacity:0}
-.rail{position:absolute;left:calc(var(--m) + 6px);bottom:118px;height:104px;width:1px;background:var(--line)}
-.rail i{position:absolute;left:-3px;width:7px;height:1px;background:var(--sub)}
-.rail .knob{position:absolute;left:-7px;top:0;width:15px;height:30px;margin-top:-15px;border:1px solid var(--ink);will-change:transform}
-.rail .knob::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:1px;background:var(--ink)}
-.rail .lab{position:absolute;left:22px;top:0;margin-top:-9px;white-space:nowrap;font-size:11px;letter-spacing:.3em;color:var(--sub);will-change:transform}
+.rail{position:absolute}
+.rail i{position:absolute;background:var(--sub)}
+.rail .knob{position:absolute;border:1px solid var(--ink);will-change:transform;background:var(--paper)}
+.rail .knob::after{content:'';position:absolute;background:var(--ink)}
+.rail .lab{position:absolute;white-space:nowrap;font-size:11px;letter-spacing:.3em;color:var(--sub);will-change:transform}
 .rail .lab b{font-weight:400;font-family:"Cormorant Garamond",serif;font-size:13px;letter-spacing:.2em;margin-right:10px;color:var(--ink)}
-@media(min-width:900px){.rail{top:440px;bottom:auto;height:240px}}
+@media(min-width:900px){
+ .rail{left:calc(var(--m) + 6px);top:440px;width:1px;height:min(240px,calc(100vh - 560px));background:var(--line)}
+ .rail i{left:-3px;width:7px;height:1px;top:calc(var(--p)*100%)}
+ .rail .knob{left:-7px;top:0;width:15px;height:30px;margin-top:-15px;transform:translateY(var(--y)) scaleY(var(--s))}
+ .rail .knob::after{left:3px;right:3px;top:50%;height:1px}
+ .rail .lab{left:22px;top:0;margin-top:-9px;transform:translateY(var(--y))}
+}
+@media(max-width:899px){
+ .foot{border-top-color:transparent}
+ .rail{left:var(--m);right:var(--m);bottom:46px;height:1px;background:var(--ink)}
+ .rail i{top:-3px;width:1px;height:7px;left:calc(var(--p)*100%)}
+ .rail .knob{top:-7px;left:0;width:26px;height:15px;margin-left:-13px;transform:translateX(var(--y)) scaleX(var(--s))}
+ .rail .knob::after{top:3px;bottom:3px;left:50%;width:1px}
+ .rail .lab{display:none}
+}
 </style>
 </head>
 <body>
 <section class="hero" id="hero">
   <div class="intro"><span class="lens" aria-hidden="true"><canvas></canvas></span>
-    <p class="cap">세계문학 플레이전집</p>
     <h1 class="h1">읽기 전에,<br>십 분만 살아 보는 고전.</h1>
     <p class="body">고전은 길고, 어렵고, 늘 다음으로 밀립니다. 그래서 책장 앞에 십 분짜리 입구를 냈습니다. 설치 없이 스마트폰에서 열리고, 엔딩은 원작으로 이어집니다.</p>
     <p class="ens" lang="en">Ten minutes inside a classic before you read it.</p>
@@ -96,7 +114,6 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     <div class="row"><b class="ln"><span>YEAR</span></b><span class="ln"><span id="t-year"></span></span></div>
     <div class="row"><b class="ln"><span>ORIGINAL</span></b><span class="ln"><span id="t-orig"></span></span></div>
   </div>
-  <div class="side" id="side"><p class="ln"><span id="t-line"></span></p></div>
   <div class="rail" id="rail"><span class="knob" id="knob"></span><span class="lab" id="lab"></span></div>
   <div class="act" id="act"></div>
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
