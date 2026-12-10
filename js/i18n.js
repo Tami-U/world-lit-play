@@ -41,7 +41,10 @@
   document.title = T.series;
   const set = (sel, html) => { const e = document.querySelector(sel); if (e) e.innerHTML = html; };
   set('.h1', T.h1); set('.body', T.body);
-  set('.shelfline', vols.map((v, i) => '<span>' + (i === 0 && lang === 'en' ? v.title.replace(' ', '<br>') : v.title) + '</span>').join(''));
+  /* 첫 화면 목차: 가장 최근 세 권. 누르면 책장이 그 권으로 넘어간다 (stack.js) */
+  const toc = vols.map((v, i) => [v, i]).slice(-3);
+  set('.shelfline', toc.map(([v, i], k) => '<span role="link" tabindex="0" data-i="' + i + '">' + (k === 0 && lang === 'en' ? v.title.replace(' ', '<br>') : v.title) + '</span>').join(''));
+  const sl = document.querySelector('.shelfline'); if (sl) sl.removeAttribute('aria-hidden');
   set('.brand', lang === 'en' ? T.series : T.series + '<small>WORLD LITERATURE PLAY COLLECTION</small>');
   const sw = ['ko', 'en', 'ja'].map(l => `<a href="?lang=${l}"${l === lang ? ' class="on" aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
   document.querySelectorAll('[data-t]').forEach(n => n.textContent = T[n.dataset.t] || '');

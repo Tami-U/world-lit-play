@@ -5,7 +5,7 @@ const L = window.WLP, T = L.T, F = L.font, EN = L.lang==='en';
 const REAL = L.vols;
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
 const VB = new URLSearchParams(location.search).get('v')!=='a';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
-if(new URLSearchParams(location.search).get('s')==='13') document.documentElement.classList.add('s13');
+if(new URLSearchParams(location.search).get('s')!=='10') document.documentElement.classList.add('s13');   // 작은 글자는 13px 검정 (타미 확정)
 const p2n = n => String(n).padStart(2,'0');
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
 const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', blank:true };
@@ -214,6 +214,12 @@ canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; c
     scrollTo(0,Math.max(heroH,s0-dx*STEP()/(innerWidth*.55))); },{passive:false});
   addEventListener('touchend',()=>{ if(lock!==1) return; lock=0; const x=(scrollY-heroH)/STEP();
     goTo(Math.abs(vx)>.35? (vx<0?Math.ceil(x+.05):Math.floor(x-.05)) : Math.round(x)); },{passive:true}); }
+/* 첫 화면 목차: 제목(또는 그 위 문진)을 누르면 그 권으로 */
+document.querySelectorAll('.shelfline [data-i]').forEach(el=>{ const go=()=>{ track('hub-toc-vol'+p2n(+el.dataset.i+1)); goTo(+el.dataset.i); };
+  el.addEventListener('click',go); el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); go(); } }); });
+{ const ln=document.querySelector('.lens'), first=document.querySelector('.shelfline [data-i]'); let p0=null;
+  if(ln&&first){ ln.addEventListener('pointerdown',e=>{ p0=[e.clientX,e.clientY]; });
+    ln.addEventListener('pointerup',e=>{ if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<8) first.click(); p0=null; }); } }
 addEventListener('keydown',e=>{ if(scrollY<heroH*.9) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
   if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round((scrollY-heroH)/STEP())+d); });
 
