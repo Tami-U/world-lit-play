@@ -14,6 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
+<link rel="modulepreload" href="js/stack.min.js?v=1211c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -257,7 +258,7 @@ html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
 .nogl .plain li{border-top:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:1fr auto auto;gap:8px 24px;align-items:center}
 .nogl .plain h3{font-size:28px;font-weight:200;margin:0;grid-column:1/-1}
 .nogl .plain p{margin:0;font-size:13px;color:var(--sub)}
-.nogl .plain a{font-size:13px;color:var(--ink)}.nogl .plain a.go{background:var(--ink);color:var(--paper);text-decoration:none;padding:0 24px;line-height:48px}
+.nogl .plain a{font-size:13px;color:var(--ink)}.nogl .plain a.go{font-size:22px;font-weight:300;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:4px}
 .nogl .plain em{font-style:normal;font-size:13px;color:var(--sub)}
 .nogl #gl,.nogl .ui,.nogl #run,.nogl .lens,.nogl .fbar,.nogl #far,.nogl .vname{display:none!important}
 .nogl .hero{min-height:0;padding-bottom:48px}.nogl .shelfline{display:none}
@@ -283,6 +284,29 @@ html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
 .bc .cta,.bc.vc .act a:not(.sub){background:none!important;color:var(--ink)!important;padding:0 4px!important;line-height:44px!important;font-size:28px!important;font-weight:300;letter-spacing:.08em!important;border:0;position:relative;transform:none!important}
 .bc .cta::after,.bc.vc .act a:not(.sub)::after{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:1px;background:#b3261e;transform:rotate(-24deg) scaleX(1);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .bc .cta:active::after,.bc.vc .act a:not(.sub):active::after{transform:rotate(-24deg) scaleX(.2)}
+.cta i,.act a i{display:none;font-style:normal}
+/* 플레이 버튼 디벨롭 ?btn=a1 (목록과 같은 줄 문법) | a2 (밑줄이 책 끝까지 가는 화살) */
+.ba1 .cta,.ba1.vc .act a{display:flex!important;justify-content:space-between;align-items:baseline;background:none!important;color:var(--ink)!important;padding:0!important;border:0!important;border-top:1px solid var(--ink)!important;transform:none!important;text-decoration:none;position:relative;letter-spacing:.02em!important;transition:color .35s!important}
+.ba1 .cta,.ba1.vc .act a:not(.sub){font-size:24px!important;font-weight:300;line-height:60px!important;border-top-width:2px!important}
+.ba1.vc .act{display:block!important}
+.ba1.vc .act a.sub{font-size:13px!important;line-height:44px!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
+.ba1 .cta i,.ba1.vc .act a i{display:block;font-size:13px;letter-spacing:.02em}
+.ba1 .cta i::after,.ba1.vc .act a:not(.sub) i::after,.ba1.vc .act a.sub::after{content:"\2197";font-family:"Cormorant Garamond",serif;font-size:18px;margin-left:10px;display:inline-block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.ba1 .cta::before,.ba1.vc .act a:not(.sub)::before{content:"";position:absolute;inset:-2px -12px 0;background:var(--ink);transform:scaleY(0);transform-origin:0 0;transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:-1}
+.ba1 .cta:hover,.ba1 .cta:active,.ba1.vc .act a:not(.sub):hover,.ba1.vc .act a:not(.sub):active{color:var(--paper)!important;opacity:1}
+.ba1 .cta:hover::before,.ba1 .cta:active::before,.ba1.vc .act a:not(.sub):hover::before,.ba1.vc .act a:not(.sub):active::before{transform:none}
+.ba1 .cta:hover i::after,.ba1.vc .act a:hover i::after{transform:translate(3px,-3px)}
+.ba1 .cta{display:inline-flex!important;min-width:min(100%,360px);gap:32px;z-index:3}.ba1 .cta span,.ba1.vc .act a span{white-space:nowrap}
+.ba2 .cta,.ba2.vc .act a:not(.sub){display:flex!important;align-items:center;gap:20px;background:none!important;color:var(--ink)!important;padding:0!important;border:0!important;font-size:28px!important;font-weight:300;line-height:48px!important;letter-spacing:.04em!important;transform:none!important;text-decoration:none}
+.ba2 .cta span,.ba2.vc .act a:not(.sub) span{flex:none}
+.ba2 .cta::after,.ba2.vc .act a:not(.sub)::after{content:"";flex:1;height:11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='11' viewBox='0 0 8 11'%3E%3Cpath d='M1.5 .7 7 5.5 1.5 10.3' fill='none' stroke='%23171716' stroke-width='1.1'/%3E%3C/svg%3E") right center/8px 11px no-repeat,linear-gradient(var(--ink),var(--ink)) left center/calc(100% - 1px) 1px no-repeat;transition:margin .45s cubic-bezier(.2,.7,.2,1)}
+.ba2 .cta:hover::after,.ba2.vc .act a:not(.sub):hover::after{margin-right:-10px}
+.ba2 .cta:active,.ba2.vc .act a:not(.sub):active{opacity:.5}
+.ba2.vc .act{display:block!important}
+.ba2.vc .act a.sub{display:inline-block;margin-top:10px;font-size:13px!important}
+.ba2 .cta{width:min(100%,360px)}
+/* 동작 줄이기 */
+.rm *,.rm *::before,.rm *::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
 </style>
 </head>
 <body>

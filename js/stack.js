@@ -121,6 +121,9 @@ function skin(m,i){
 
 /* ── 스크롤: 값은 바로 쓰지 않고 한 박자 늦게 따라간다 ── */
 const STEP=()=>innerWidth<900?150:220;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches||new URLSearchParams(location.search).get('rm')==='1';   // 동작 줄이기: 관성·회전·떠다님 없이 권이 바로 바뀐다
+if(RM) document.documentElement.classList.add('rm');
+const SM=RM?'auto':'smooth';
 const run=document.getElementById('run');
 const hero=document.getElementById('hero'), booksUI=document.getElementById('books');
 let cur=0, vel=0, wide=true, idle, heroH=0, lastW=0;
@@ -135,7 +138,7 @@ function size(){
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
-  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:258):(wide?120:112));
+  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:258+(document.documentElement.classList.contains('ba1')?52:0)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
     far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect;
@@ -146,20 +149,20 @@ function size(){
   if(VB&&capPending){ capPending=false;                          // 저자·제목은 책 바로 아래, 책 왼쪽 끝에 맞춘다
     const s=1.22*fit, hw=BW*s/2/Hv*hL*.95, hh=BH*s/2/Hv*hL, mx=w/2+cx/Hv*hL, my=(.5-stageY/Hv)*hL;
     info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(hw*2)+'px'; info.style.top=Math.round(my+hh+(wide?30:22))+'px'; info.style.right='auto';
-    const at=Math.round(my+hh+(wide?30:22))+(wide?78:70); Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
+    const at=Math.round(my+hh+(wide?30:22))+(wide?78:70); Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',width:Math.round(hw*2)+'px',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
   { const sl=document.querySelector('.shelfline'), slB=sl?sl.getBoundingClientRect().bottom+scrollY+24:0;   // 첫 화면에 걸친 책은 목차 아래로만 (화면이 짧으면 가려진다)
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:92)),slB)/hL)*Hv; }
 }
 let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false;
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches) return; size(); });
-addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },200); },{passive:true});
+addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
 
 const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.8;
   const x=(VB?cx:(wide?.5:0))+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
-  m.position.set(x, stageY-rise+(near*.12+Math.sin(t*.9+m.userData.i)*.025*near)*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
+  m.position.set(x, stageY-rise+(near*.12+(RM?0:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
   const out=VB? 1-ss(.35,.95,wide?-d:a) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
@@ -176,7 +179,7 @@ function words(i){
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
   $('t-title').textContent=v.title||T.soon; titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
-  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}">${T.play}</a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener">${T.read}</a>`:(v.blank?'':'<em>'+T.soon+'</em>');
+  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>');
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
   if(VB) vwords(i);
   [...info.querySelectorAll('.ln>span')].forEach((e,k)=>e.style.transitionDelay=(k*55)+'ms');
@@ -203,7 +206,7 @@ function progress(){
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
 function hit(e){ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/(canvas.clientHeight||innerHeight))*2+1); ray.setFromCamera(ptr,cam);
   const h=ray.intersectObjects(books.filter(b=>b.visible),true)[0]; return h?h.object.parent.userData.i:-1; }
-const goTo=i=>scrollTo({top:heroH+Math.min(TOTAL-1,Math.max(0,i))*STEP(),behavior:'smooth'});
+const goTo=i=>scrollTo({top:heroH+Math.min(TOTAL-1,Math.max(0,i))*STEP(),behavior:SM});
 canvas.addEventListener('click',e=>{ if(scrollY<heroH*.9) return; const i=hit(e); if(i<0) return;
   if(i===Math.round(cur)&&vol(i).play){ track('hub-play-vol'+p2n(i+1)+'-cover'); location.href=vol(i).play; } else goTo(i); });
 canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; canvas.style.cursor=scrollY>=heroH*.9&&hit(e)>=0?'pointer':''; });
@@ -238,7 +241,7 @@ addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.cl
     fres.innerHTML=!n?'':hits.length?hits.map((i,k)=>'<li role="option" data-i="'+i+'"'+(k===sel?' class="on" aria-selected="true"':'')+'><b>('+String(i+1).padStart(2,'0')+')</b><span>'+mark(REAL[i].title,q)+'</span><u>'+mark(REAL[i].author,q)+'</u></li>').join(''):'<li class="none">'+T.none+'</li>'; };
   const close=()=>{ H.classList.remove('finding'); fq.blur(); };
   const open=()=>{ H.classList.add('finding'); fq.value=''; sel=0; draw(); fq.placeholder=T.findPh; fq.focus(); };
-  const far2=i=>{ const to=heroH+i*STEP(), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||matchMedia('(prefers-reduced-motion:reduce)').matches){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
+  const far2=i=>{ const to=heroH+i*STEP(), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||RM){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
     const t0=performance.now(), id=++jump; const step=t=>{ if(id!==jump) return; const p=Math.min(1,(t-t0)/900), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; scrollTo(0,from+(to-from)*e); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
   const pick=i=>{ close(); track('hub-find-vol'+String(i+1).padStart(2,'0')); far2(i); };
   document.getElementById('fword').addEventListener('click',open);
@@ -267,20 +270,25 @@ function vwords(i){
   $('t-vol').innerHTML=p2(i+1)+'<i>/ '+p2(TOTAL)+'</i>';
   const v=vol(i); $('t-author').textContent=v.blank?'':v.author+', '+v.year;
 }
-let last=performance.now();
+let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
   const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
   const pr=Math.min(1,scrollY/Math.max(1,heroH)); rise=peekD*(1-pr*pr*(3-2*pr));
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
   booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
-  const prev=cur; cur+=(target-cur)*(1-Math.exp(-dt*7.5));
-  vel+=((cur-prev)-vel)*(1-Math.exp(-dt*10));
+  const prev=cur;
+  if(RM){ cur=Math.round(target); vel=0; }
+  else{ cur+=(target-cur)*(1-Math.exp(-dt*7.5)); vel+=((cur-prev)-vel)*(1-Math.exp(-dt*10)); }
+  // 책장이 처음 열리면 책이 한 번 옆으로 밀렸다 돌아온다: 옆에 다음 권이 있다는 표시 (한 번만, 손대면 멈춤)
+  if(!RM&&!nudged&&show>.97&&target<.02&&Math.abs(cur)<.02){ if(!nudgeAt) nudgeAt=now+700; else if(now>nudgeAt){ nudged=true; nudgeT=now; } }
+  else if(!nudged) nudgeAt=0;
+  let nd=0; if(nudgeT){ const p=(now-nudgeT)/1100; if(p>=1||target>.04) nudgeT=0; else nd=.3*Math.sin(Math.PI*p)*Math.sin(Math.PI*p); }
   const c=Math.round(cur);
   for(let i=c-6;i<=c+6;i++){
     const m=books[((i%POOL)+POOL)%POOL];
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
-    skin(m,i); place(m,i-cur,now/1000);
+    skin(m,i); place(m,i-cur,now/1000); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
   }
   if(Math.abs(target-cur)<.35&&show>.6) text(Math.round(target));
   progress();
