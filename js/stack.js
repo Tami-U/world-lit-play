@@ -8,7 +8,7 @@ const REAL = [
   { title:'오디세이아', author:'호메로스', year:'기원전 8세기경', orig:'Odysseia', line:'준비 중입니다.', art:'img/covers/03.jpg', dark:true },
 ];
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
-const VB = new URLSearchParams(location.search).get('v')==='b';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
+const VB = new URLSearchParams(location.search).get('v')!=='a';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
 const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', line:'준비 중입니다.', blank:true };
 const roman = n => { const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s=''; for(const [v,r] of m) while(n>=v){s+=r;n-=v;} return s; };
@@ -127,7 +127,7 @@ function size(){
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
-  const top=VB?(wide?64:96):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?104:196):(wide?120:112));
+  const top=VB?(wide?64:122):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?104:196):(wide?120:112));
   if(VB){ far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect; }
   fit=Math.min(VB&&!wide?1.3:1,Math.max(.45,(bot-top)/h*Hv/(BH*1.22*1.1)));
   stageY=(.5-((top+bot)/2)/h)*Hv;
@@ -146,7 +146,7 @@ function place(m,d,t){
   m.position.set(x, stageY-rise+(near*.12+Math.sin(t*.9+m.userData.i)*.025*near)*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
-  const out=VB? 1-ss(.35,.95,-d) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
+  const out=VB? 1-ss(.35,.95,wide?-d:a) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
   m.scale.setScalar((.92+near*.3)*Math.max(.001,out)*fit);
   m.visible=a<6.6&&out>.01;
 }
