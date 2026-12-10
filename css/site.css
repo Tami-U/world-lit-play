@@ -2,7 +2,7 @@
    선: 모바일 4단(여백 20, 사이 10) · 넓은 화면 12단(여백 48, 사이 24) · 기준선 8px.
    글자 행간과 모든 간격은 8의 배수. */
 :root{--u:8px;--m:20px;--gut:10px;--cols:4;--ease:cubic-bezier(.16,1,.3,1);
- --paper:#f3f0e8;--ink:#1a1815;--sub:#7d776c;--line:#d8d2c5;--slab:#e6e1d5;--slab2:#d9d3c4;--ghost:#b5ae9f;--tint:128,124,116}
+ --paper:#f1f1ef;--ink:#171716;--sub:#7b7a76;--line:#d9d8d4;--slab:#e4e3df;--slab2:#d6d5d0;--ghost:#b3b2ad;--tint:128,124,116}
 [data-glass=amber]{--tint:196,128,48}
 [data-glass=blue]{--tint:70,110,150}
 [data-glass=green]{--tint:74,124,104}
@@ -102,24 +102,15 @@ img{display:block}
 .ft .mk{margin-top:24px}
 .ft .cr{margin-top:32px;font-size:11px;letter-spacing:.16em}
 
-/* 유리 문진 */
-.pw{position:absolute;z-index:5;display:block;border-radius:999px;
- box-shadow:0 0 0 .5px rgba(var(--tint),.5),0 1px 2px rgba(20,24,22,.2),0 10px 14px -6px rgba(var(--tint),.45),0 26px 34px -18px rgba(20,24,22,.25)}
-.pw .pwc{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;display:block}
-.pw .pwc>.page{position:absolute;margin:0;pointer-events:none;font:300 16px/1.5 "Noto Serif KR",serif;letter-spacing:normal;white-space:normal;text-align:left;text-indent:0;color:var(--ink);word-break:keep-all}
-/* 유리: 가운데는 맑고, 색은 두꺼운 테두리로 갈수록 짙어진다 */
-.pw .pwc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:multiply;
- background:radial-gradient(closest-side,rgba(var(--tint),.04) 0,rgba(var(--tint),.07) 55%,rgba(var(--tint),.24) 84%,rgba(var(--tint),.5) 100%)}
-.pw::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:2;pointer-events:none;
- background:
-  radial-gradient(46% 22% at 32% 12%,rgba(255,255,255,.85),rgba(255,255,255,0) 72%),
-  radial-gradient(30% 12% at 66% 90%,rgba(255,255,255,.5),rgba(255,255,255,0) 75%);
- box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6),inset 1.5px 2px 1px -1px rgba(255,255,255,.95),inset -1.5px -2px 1px -1px rgba(255,255,255,.8),
-  inset 0 -8px 12px -7px rgba(var(--tint),.55),inset 0 10px 12px -10px rgba(20,24,22,.22)}
-/* 유리를 지난 빛이 색을 띠고 그림자 안에 맺힌다 */
-.pw::after{content:"";position:absolute;left:18%;right:18%;bottom:-9px;height:12px;border-radius:50%;z-index:-1;pointer-events:none;
- background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(var(--tint),.35) 60%,rgba(var(--tint),0));filter:blur(2.5px)}
-.dome{width:96px;height:96px;left:96px;top:26px}
+/* 유리 문진: 렌즈 그림은 WebGL(js), 여기는 자리와 그림자만 */
+.intro{position:relative}
+.lens{position:absolute;z-index:5;display:block;width:168px;height:168px;left:150px;top:4px;border-radius:50%;opacity:0;touch-action:none;cursor:grab;
+ box-shadow:0 1px 2px rgba(30,26,20,.22),0 14px 18px -8px rgba(30,26,20,.34),0 38px 46px -22px rgba(30,26,20,.30);transition:opacity .9s ease,scale .35s var(--ease)}
+.lens.ready{opacity:1}.lens.held{scale:1.04}
+.lens canvas{display:block;width:100%;height:100%;border-radius:50%}
+/* 유리를 지난 빛이 그림자 안에 맺힌다 */
+.lens::after{content:"";position:absolute;left:20%;right:20%;bottom:-12px;height:16px;border-radius:50%;z-index:-1;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(3px)}
 .pwl{display:block;text-align:center;font-family:"Noto Serif KR";font-weight:400;font-size:12px;line-height:32px;letter-spacing:.3em;text-indent:.3em;color:#eceae6}
 .bar{position:absolute;z-index:5;display:block;height:33px;top:336px;border-bottom:1px solid rgba(236,234,230,.7);transition:opacity .3s}
 .bar:hover{opacity:.7}
@@ -144,15 +135,13 @@ img{display:block}
 .js .on .s1 .bg,.js .static .s1 .bg{scale:1}
 .js .sp:nth-of-type(2) .in{transition-delay:.09s}.js .sp:nth-of-type(3) .in{transition-delay:.18s}.js .sp:nth-of-type(4) .in{transition-delay:.27s}.js .sp:nth-of-type(5) .in{transition-delay:.36s}.js .sp:nth-of-type(6) .in{transition-delay:.45s}
 .js .how .it:nth-of-type(2){transition-delay:.32s}.js .how .it:nth-of-type(3){transition-delay:.44s}
-.js .pw{opacity:0;transition:opacity 1s ease 1.1s,left 1s var(--ease),width 1s var(--ease),scale .5s var(--ease)}
-.js .on .pw{opacity:1}
 .js .det.out .ln>span{transform:translateY(-110%);transition:transform .45s cubic-bezier(.7,0,.84,0)}
 .js .det.out .fade{opacity:0;transform:translateY(-8px);transition:opacity .3s ease,transform .45s ease}
 .js .det.pre .ln>span,.js .det.pre .fade{transition:none}
 .js .det.pre .ln>span{transform:translateY(110%)}.js .det.pre .fade{opacity:0;transform:translateY(16px)}
 .static,.static *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){
- .js .ln>span,.js .fade,.js .rule,.js .sp .in,.js .s1 .bg,.js .pw{transition:none;transform:none;opacity:1;clip-path:none;scale:1}
+ .js .ln>span,.js .fade,.js .rule,.js .sp .in,.js .s1 .bg{transition:none;transform:none;opacity:1;clip-path:none;scale:1}
 }
 
 /* 넓은 화면: 12단 */
@@ -182,7 +171,7 @@ img{display:block}
  .s1 .tl{width:72px;top:56px}
  .s2 .vt{font-size:30px;top:56px}.s2 .vs{bottom:72px}
  .sp .n{bottom:24px}
- .dome{width:144px;height:144px;left:84px;top:36px}
+ .lens{width:280px;height:280px;left:230px;top:150px;cursor:default}
  .bar{top:544px}
  .pwl{font-size:13px}
  .det,.how,.b2b{padding-top:160px}

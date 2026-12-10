@@ -86,83 +86,111 @@
   select(0, false);
 
   // ── 유리 문진
-  // 아래 페이지를 복제해 조금 키우고, 유리 모양에서 계산한 굴절 지도로 가장자리를 휜다.
-  // (SVG 변위 필터를 화면 요소에 거는 방식이라 사파리·파이어폭스에서도 같다.)
-  const defs = $('pwdefs'), lenses = [...document.querySelectorAll('.pw')];
-  let fid = 0;
-  const refractionMap = (w, h, r) => {
-    const s = 2, W = Math.round(w * s), H = Math.round(h * s), c = document.createElement('canvas'); c.width = W; c.height = H;
-    const ctx = c.getContext('2d'), im = ctx.createImageData(W, H), d = im.data;
-    const hw = w / 2, hh = h / 2, bezel = Math.min(r, Math.max(12, Math.min(w, h) * 0.3));
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const px = (x + .5) / s - hw, py = (y + .5) / s - hh, ax = Math.abs(px) - (hw - r), ay = Math.abs(py) - (hh - r);
-      const out = Math.hypot(Math.max(ax, 0), Math.max(ay, 0)), dist = -(out + Math.min(Math.max(ax, ay), 0) - r);
-      let nx, ny; // 바깥을 향하는 법선
-      if (ax > 0 && ay > 0) { nx = ax / (out || 1) * Math.sign(px); ny = ay / (out || 1) * Math.sign(py); }
-      else if (ax > ay) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
-      // 볼록한 유리 단면(원호)의 기울기만큼 빛이 안쪽으로 꺾인다
-      const t = Math.min(Math.max(dist / bezel, 0), 1), e = 1 - t;
-      const m = dist < 0 ? 0 : e * e * (3 - 2 * e) * e;
-      const i = (y * W + x) * 4;
-      d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
-    }
-    ctx.putImageData(im, 0, 0); return { url: c.toDataURL(), bezel };
-  };
-  const dress = l => {
-    const w = l.offsetWidth, h = l.offsetHeight; if (!w || !h) return;
-    if (l._w === w && l._h === h) return; l._w = w; l._h = h;
-    const r = Math.min(parseFloat(getComputedStyle(l).borderTopLeftRadius) || 0, w / 2, h / 2);
-    const { url, bezel } = refractionMap(w, h, r), id = 'pwf' + (fid++);
-    l._f && l._f.remove();
-    const f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
-    f.setAttribute('id', id); f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse');
-    f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', w); f.setAttribute('height', h); f.setAttribute('color-interpolation-filters', 'sRGB');
-    f.innerHTML = `<feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${(bezel * (l.classList.contains("dome") ? 0.35 : 1.0)).toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/>`;
-    defs.appendChild(f); l._f = f;
-    l.querySelector(':scope > .pwc').style.filter = `url(#${id})`;
-  };
-  const makeClone = () => {
-    lenses.forEach(l => { l.querySelector(':scope > .pwc')?.remove(); l._w = 0; });
-    const k = page.cloneNode(true);
-    k.removeAttribute('id'); k.setAttribute('aria-hidden', 'true'); k.inert = true; k.classList.add('static');
-    k.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-    k.querySelectorAll('.pw').forEach(x => { x.style.visibility = 'hidden'; x.textContent = ''; });
-    lenses.forEach(l => { const c = document.createElement('span'); c.className = 'pwc'; c.appendChild(k.cloneNode(true)); l.prepend(c); dress(l); });
-  };
-  const aim = () => {
-    const rr = page.getBoundingClientRect();
-    lenses.forEach(l => {
-      dress(l);
-      const k = l.firstChild.firstChild, r = l.getBoundingClientRect(), mag = parseFloat(l.dataset.mag || '1.2');
-      const lx = r.left - rr.left, ly = r.top - rr.top, key = lx.toFixed(1) + ',' + ly.toFixed(1) + ',' + r.width.toFixed(1) + ',' + rr.width;
-      if (l._k === key) return; l._k = key;
-      k.style.width = rr.width + 'px'; k.style.left = -lx + 'px'; k.style.top = -ly + 'px';
-      k.style.transformOrigin = (lx + r.width / 2) + 'px ' + (ly + r.height / 2) + 'px'; k.style.transform = 'scale(' + mag + ')';
-    });
-  };
-
-  // 둥근 문진은 읽는 자리를 따라간다: 마우스가 있으면 마우스를, 없으면 스크롤을
-  const dome = document.querySelector('.dome'), intro = document.querySelector('.intro');
-  let tx = 0, ty = 0, cx = 0, cy = 0, hovering = false;
-  intro.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true;
-    const h = dome.parentElement.getBoundingClientRect();
-    tx = e.clientX - h.left - dome.offsetLeft - dome.offsetWidth / 2; ty = e.clientY - h.top - dome.offsetTop - dome.offsetHeight / 2;
-  });
-  intro.addEventListener('pointerleave', () => { hovering = false; tx = 0; ty = 0; });
+  // 첫 화면 글을 캔버스에 인쇄하듯 다시 그리고, WebGL 셰이더로 볼록 렌즈를 씌운다:
+  // 가운데는 맑게 2배쯤 확대, 테두리에서만 크게 휘고 색이 갈라진다(색수차).
+  const lens = document.querySelector('.lens'), intro = document.querySelector('.intro');
+  const cv = lens.querySelector('canvas'), gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: true });
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const loop = () => {
-    if (!hovering && !reduce) { const p = Math.min(scrollY / 360, 1); tx = p * Math.min(innerWidth * 0.3, 180); ty = 0; }
-    cx += (tx - cx) * 0.09; cy += (ty - cy) * 0.09;
-    dome.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)`;
-    aim(); requestAnimationFrame(loop);
+  let prog, tex, U_ = {}, T = { w: 1, h: 1, s: 1, pad: 0 }, ready = false;
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,-p.y);gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 c,ts;uniform float R,M,px;uniform vec3 paper;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ink(vec2 q,float ch){vec2 uv=q/ts;float a=texture2D(t,uv).a;
+  // 잉크: 가장자리가 종이결을 따라 살짝 번진다
+  float n=h21(floor(q*.9)+ch)-.5;return smoothstep(.38,.62,a+n*.5*a*(1.-a)*4.);}
+void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
+  float s=1./M+.50*pow(r,7.);float ca=.07*pow(r,3.)+.006;
+  vec3 k=vec3(ink(c+v*R*s*(1.-ca),0.),ink(c+v*R*s,1.),ink(c+v*R*s*(1.+ca),2.));
+  vec3 inkc=vec3(.102,.094,.082);vec3 col=mix(paper,inkc,k);
+  col+=(h21(gl_FragCoord.xy)-.5)*.035;
+  float rim=smoothstep(.88,1.,r);
+  vec3 sp=.5+.5*cos(6.2832*(r*7.+atan(v.y,v.x)*.32+vec3(0.,.33,.67)));
+  col=mix(col,col*(.80+.40*sp),rim*.38);
+  col*=1.-.20*rim*max(dot(n,vec2(.55,.83)),0.);
+  col*=1.-.10*smoothstep(.93,1.,r);
+  float hl=pow(max(dot(n,vec2(-.6,-.8)),0.),5.)*smoothstep(.70,.93,r)*(1.-smoothstep(.95,1.,r));
+  float h2=pow(max(dot(n,vec2(.62,.78)),0.),9.)*smoothstep(.84,.96,r)*(1.-smoothstep(.97,1.,r));
+  col+=hl*.75+h2*.45;
+  float al=1.-smoothstep(1.-px*1.5,1.,r);gl_FragColor=vec4(col*al,al);}`;
+  const initGL = () => {
+    if (!gl) return false;
+    const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['c', 'ts', 'R', 'M', 'px', 'paper'].forEach(n => U_[n] = gl.getUniformLocation(prog, n));
+    tex = gl.createTexture(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
   };
-  const start = () => { makeClone(); placeBar(); requestAnimationFrame(loop); };
+  // 첫 화면 글자를 글자 하나하나 제자리에 다시 찍는다(알파만 쓴다)
+  const print = () => {
+    const D = lens.offsetWidth, pad = Math.ceil(D * .8), ir = intro.getBoundingClientRect();
+    const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), dpr = Math.min(devicePixelRatio || 1, 2);
+    let s = Math.min(dpr * 2, 4); const W0 = ir.width + pad * 2, H0 = ir.height + pad * 2;
+    s = Math.min(s, max / W0, max / H0, Math.sqrt(12e6 / (W0 * H0)));
+    const c2 = document.createElement('canvas'); c2.width = Math.round(W0 * s); c2.height = Math.round(H0 * s);
+    const x = c2.getContext('2d'); x.scale(s, s); x.translate(pad - ir.left, pad - ir.top); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+    const rg = document.createRange();
+    const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+      x.globalAlpha = el.classList.contains('sub') || el.closest('.sub') ? .55 : 1;
+      const chars = [...n.data]; let off = 0;
+      for (const ch of chars) {
+        const len = ch.length; if (ch.trim()) { rg.setStart(n, off); rg.setEnd(n, off + len); const r = rg.getClientRects()[0];
+          if (r && r.width) x.fillText(ch, r.left, r.top + (r.height - asc - desc) / 2 + asc); }
+        off += len;
+      }
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    T = { w: c2.width, h: c2.height, s, pad };
+    const k = Math.min(devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(D * k); gl.viewport(0, 0, cv.width, cv.height);
+    ready = true; lens.classList.add('ready');
+  };
+  const paperRGB = () => { const m = getComputedStyle(root).getPropertyValue('--paper').trim().match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(h => parseInt(h, 16) / 255) : [.953, .941, .91]; };
+  let tx = 0, ty = 0, cx = 0, cy = 0, hovering = false, dragging = false, lastKey = '';
+  const draw = () => {
+    if (!ready) return;
+    const lr = lens.getBoundingClientRect(), ir = intro.getBoundingClientRect(), D = lr.width;
+    const key = (lr.left - ir.left).toFixed(2) + ',' + (lr.top - ir.top).toFixed(2); if (key === lastKey) return; lastKey = key;
+    gl.useProgram(prog); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U_.c, (lr.left + D / 2 - ir.left + T.pad) * T.s, (lr.top + D / 2 - ir.top + T.pad) * T.s);
+    gl.uniform2f(U_.ts, T.w, T.h); gl.uniform1f(U_.R, D / 2 * T.s); gl.uniform1f(U_.M, 2.1); gl.uniform1f(U_.px, 2 / cv.width);
+    const pc = paperRGB(); gl.uniform3f(U_.paper, pc[0], pc[1], pc[2]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  // 문진은 읽는 자리를 따라간다: 마우스가 있으면 마우스를, 손가락으로는 끌어서 옮긴다
+  const clampTo = (x, y) => { const D = lens.offsetWidth, w = intro.clientWidth, h = intro.clientHeight;
+    return [Math.min(Math.max(x, -D * .25), w - D * .75) - lens.offsetLeft, Math.min(Math.max(y, -D * .25), h - D * .6) - lens.offsetTop]; };
+  const follow = e => { const h = intro.getBoundingClientRect(), D = lens.offsetWidth; [tx, ty] = clampTo(e.clientX - h.left - D / 2, e.clientY - h.top - D / 2); };
+  intro.addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true; follow(e); });
+  intro.addEventListener('pointerleave', () => { if (dragging) return; hovering = false; tx = 0; ty = 0; });
+  lens.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; dragging = true; lens.setPointerCapture(e.pointerId); lens.classList.add('held'); e.preventDefault(); });
+  lens.addEventListener('pointermove', e => { if (dragging) follow(e); });
+  const drop = () => { dragging = false; lens.classList.remove('held'); };
+  lens.addEventListener('pointerup', drop); lens.addEventListener('pointercancel', drop);
+  const loop = () => {
+    const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;
+    if (Math.abs(tx - cx) < .02) cx = tx; if (Math.abs(ty - cy) < .02) cy = ty;
+    lens.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)`;
+    draw(); requestAnimationFrame(loop);
+  };
+  const okGL = initGL(); if (!okGL) lens.style.display = 'none';
+  const reprint = () => { if (okGL) { print(); lastKey = ''; } };
+  const start = () => { placeBar(); requestAnimationFrame(loop); setTimeout(reprint, reduce ? 50 : 2600); };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
   let rt, lastW = innerWidth;
-  addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { makeClone(); placeBar(); }, 150); });
+  addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { tx = ty = cx = cy = 0; lens.style.transform = ''; placeBar(); reprint(); }, 200); });
 
   // ── 보일 때 등장
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('on'); io.unobserve(x.target); } }), { threshold: .12, rootMargin: '0px 0px -8% 0px' });
-  page.querySelectorAll(':scope [data-rv]').forEach(e => { if (!e.closest('.pwc')) io.observe(e); });
+  page.querySelectorAll(':scope [data-rv]').forEach(e => io.observe(e));
 })();
