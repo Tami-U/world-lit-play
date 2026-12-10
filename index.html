@@ -201,6 +201,30 @@ html,body{touch-action:pan-y pinch-zoom}
 .shelfline span{cursor:pointer;transition:color .4s;outline:none}
 .shelfline span:hover,.shelfline span:focus-visible{color:var(--ink)}
 .shelfline span:active{color:var(--sub)}
+
+/* 찾기: 책장에서만 보이는 구석 글자 → 밑줄 입력 + 가는 선 결과 */
+.fbar{position:fixed;z-index:8;right:var(--m);top:18px;left:var(--m);font-size:13px;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .4s}
+.shelf:not(.past) .fbar{opacity:1;pointer-events:auto}
+.fbar button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:.02em}
+.fword{display:block;margin-left:auto;line-height:28px;padding:0 0 0 16px!important}
+.fin{display:none;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.fin input{flex:1;min-width:0;font-family:inherit;font-size:17px;font-weight:300;line-height:28px;color:var(--ink);background:none;border:0;outline:0;padding:0;border-radius:0;-webkit-appearance:none;appearance:none}
+.fin input::placeholder{color:#b3b2ad}
+.fclose{color:var(--sub)!important;flex:none}
+.fres{display:none;list-style:none;margin:0;padding:0}
+.fres li{display:flex;gap:14px;line-height:44px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;transition:padding-left .25s cubic-bezier(.2,.7,.2,1)}
+.fres li.on{padding-left:8px;border-bottom-color:var(--ink)}
+.fres li.none{color:var(--sub);cursor:default}
+.fres b{font-weight:400;font-family:"Cormorant Garamond",serif;width:34px;color:var(--sub);flex:none}
+.fres span{overflow:hidden;text-overflow:ellipsis}
+.fres u{text-decoration:none;margin-left:auto;color:var(--sub);flex:none;padding-left:8px}
+.fres mark{background:none;color:inherit;box-shadow:0 1px 0 var(--ink)}
+.fveil{position:fixed;inset:0;z-index:7;background:rgba(241,241,239,.95);opacity:0;pointer-events:none;transition:opacity .3s}
+.finding .fveil{opacity:1;pointer-events:auto}
+.vname{transition:opacity .3s}.finding .vname{opacity:0!important}
+.finding .fword{display:none}.finding .fin{display:flex}.finding .fres{display:block}
+@media(min-width:900px){.fbar{left:auto;width:340px;top:22px}}
+@media(prefers-reduced-motion:reduce){.fbar,.fveil,.fres li{transition:none}}
 </style>
 </head>
 <body>
@@ -224,6 +248,12 @@ html,body{touch-action:pan-y pinch-zoom}
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="gl"></canvas>
+<div class="fveil" id="fveil"></div>
+<div class="fbar" id="fbar">
+  <button class="fword" id="fword" type="button" data-t="find"></button>
+  <div class="fin"><input id="fq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="fres"><button class="fclose" id="fclose" type="button" data-t="close"></button></div>
+  <ol class="fres" id="fres" role="listbox"></ol>
+</div>
 <div class="ui">
   <div class="brand">세계문학 플레이전집<small>WORLD LITERATURE PLAY COLLECTION</small></div>
   <div class="books" id="books">

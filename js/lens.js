@@ -40,6 +40,22 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     return true;
   };
   // 첫 화면 글자를 글자 하나하나 제자리에 다시 찍는다(알파만 쓴다)
+  const PEEK = new URLSearchParams(location.search).get('lens') === 'peek';
+  // 원 안에 문장을 줄마다 현 길이에 맞춰 가운데로 앉힌다
+  const sentence = (x, text, cx, cy, r) => {
+    const words = text.split(' '); x.globalAlpha = 1;
+    for (let fs = r * .34; fs > 3; fs *= .94) {
+      x.font = `400 ${fs}px "Cormorant Garamond","Noto Serif KR",serif`; const lh = fs * 1.32;
+      for (let n = 1; n * lh <= r * 1.7; n++) {
+        const lines = []; let k = 0;
+        for (let i = 0; i < n && k < words.length; i++) { const y = (i - (n - 1) / 2) * lh, half = Math.abs(y) + lh * .5; if (half >= r) break;
+          const w = 2 * Math.sqrt(r * r - half * half); let line = '';
+          while (k < words.length && x.measureText(line ? line + ' ' + words[k] : words[k]).width <= w) { line = line ? line + ' ' + words[k] : words[k]; k++; }
+          lines.push([line, y]); }
+        if (k === words.length) { x.textAlign = 'center'; lines.forEach(([l, y]) => x.fillText(l, cx, cy + y + fs * .32)); x.textAlign = 'left'; return; }
+      }
+    }
+  };
   const print = () => {
     const D = lens.offsetWidth, pad = Math.ceil(D * .8), ir = intro.getBoundingClientRect();
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -51,6 +67,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) {
       const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
+      /* 시안 ?lens=peek: 목차 제목 자리에는 제목 대신 그 권 원작 첫 문장을 찍는다(문진 안에서만 보인다) */
+      const pk = PEEK && el.closest('.shelfline [data-i]');
+      if (pk) { if (pk.__done === c2) continue; pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { const r = pk.getBoundingClientRect(); sentence(x, v.first, r.left + r.width / 2, r.top + r.height / 2, D / 4.2 * .9); continue; } }
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
