@@ -30,7 +30,7 @@
   const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
-  const VC = q.get('v') === 'c'; if (VC) root.classList.add('vc');   // 정리 시안
+  const VC = q.get('v') === 'c'; if (VC) root.classList.add('vc'); if (VC && /^[abc]$/.test(q.get('btn') || '')) root.classList.add('b' + q.get('btn'));   // 정리 시안
   let font = '"Noto Serif KR"';
   if (lang === 'ja') {
     const l = document.createElement('link'); l.rel = 'stylesheet';
