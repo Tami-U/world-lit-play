@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>세계문학 플레이전집</title>
+<meta name="description" content="아직 안 읽은 그 책. 게임으로 십 분, 결말은 책에서. 설치 없이 스마트폰에서 바로 하는 세계문학.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세계문학 플레이전집">
+<meta property="og:title" content="세계문학 플레이전집 — 아직 안 읽은 그 책.">
+<meta property="og:description" content="게임으로 십 분. 결말은 책에서.">
+<meta property="og:url" content="https://tami-u.github.io/world-lit-play/">
+<meta property="og:image" content="https://tami-u.github.io/world-lit-play/img/og_v02.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -238,6 +248,29 @@ html:not(.l-en) .shelfline span:first-child{font-size:calc(var(--tt)/2.1);line-h
 html:not(.l-en) .shelfline span:first-child{transition:transform .45s cubic-bezier(.2,.7,.2,1),color .4s}
 html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
 @media(prefers-reduced-motion:reduce){html:not(.l-en) .shelfline span:first-child{transition:none}}
+
+/* 글자 목록: 평소엔 낭독기·검색엔진만 읽고, WebGL 이 없으면 책장 대신 보인다 */
+.plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nogl .plain{position:relative;z-index:2;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;padding:48px var(--m) 96px;background:var(--paper)}
+.nogl .plain h2{font-size:13px;font-weight:400;letter-spacing:.14em;margin:0 0 24px}
+.nogl .plain ol{list-style:none;margin:0;padding:0;max-width:620px}
+.nogl .plain li{border-top:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:1fr auto auto;gap:8px 24px;align-items:center}
+.nogl .plain h3{font-size:28px;font-weight:200;margin:0;grid-column:1/-1}
+.nogl .plain p{margin:0;font-size:13px;color:var(--sub)}
+.nogl .plain a{font-size:13px;color:var(--ink)}.nogl .plain a.go{background:var(--ink);color:var(--paper);text-decoration:none;padding:0 24px;line-height:48px}
+.nogl .plain em{font-style:normal;font-size:13px;color:var(--sub)}
+.nogl #gl,.nogl .ui,.nogl #run,.nogl .lens,.nogl .fbar,.nogl #far,.nogl .vname{display:none!important}
+.nogl .hero{min-height:0;padding-bottom:48px}.nogl .shelfline{display:none}
+/* 정리 시안 ?v=c: 여백은 8·16·24·48·96 다섯 단계만, 플레이가 화면에서 가장 센 요소 */
+.vc{--s1:8px;--s2:16px;--s3:24px;--s4:48px;--s5:96px}
+.vc .body{margin-top:var(--s3)}
+.cta{display:inline-block;margin-top:var(--s3);background:var(--ink);color:var(--paper);text-decoration:none;font-size:15px;letter-spacing:.06em;line-height:48px;padding:0 var(--s3);position:relative;z-index:3;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s}
+.cta:hover{transform:translateY(-2px)}.cta:active{opacity:.6;transform:none}
+.vc .act{align-items:center;gap:var(--s3)!important}
+.vc .act a:not(.sub){background:var(--ink);color:var(--paper)!important;border:0;padding:0 var(--s3);line-height:48px;font-size:15px!important;letter-spacing:.06em!important;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s}
+.vc .act a:not(.sub):hover{letter-spacing:.06em!important;transform:translateY(-2px)}
+.vc .act a.sub{border-bottom:1px solid var(--ink)!important;padding-bottom:4px}
+@media(min-width:900px){.vc .body{margin-top:var(--s3)}.cta{margin-top:var(--s4)}}
 </style>
 </head>
 <body>
@@ -251,6 +284,7 @@ html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
   </div>
 </section>
 <div id="run"></div>
+<section class="plain" id="plain" aria-label="전집 목록"><h2>세계문학 플레이전집</h2><ol><li><h3>변신</h3><p>프란츠 카프카, 1915</p><a href="https://tami-u.github.io/MET_Metamorphosis_web/">플레이</a></li><li><h3>동물농장</h3><p>조지 오웰, 1945</p></li><li><h3>오디세이아</h3><p>호메로스</p></li></ol></section>
 <section class="pub" id="pub">
   <div class="pubin">
     <p class="publab" data-t="pubLab"></p>

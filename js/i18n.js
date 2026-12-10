@@ -30,6 +30,7 @@
   const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
+  const VC = q.get('v') === 'c'; if (VC) root.classList.add('vc');   // 정리 시안
   let font = '"Noto Serif KR"';
   if (lang === 'ja') {
     const l = document.createElement('link'); l.rel = 'stylesheet';
@@ -58,4 +59,14 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a).then(ok, no); else no();
     try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: 'hub-contact-copy', title: 'hub-contact-copy', event: true }); } catch (e) {} });
   document.querySelectorAll('.lang').forEach(n => n.innerHTML = sw);
+  const gc = n => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} };
+  /* 글자로 된 전집 목록: 검색엔진·화면 낭독기용. WebGL 이 없으면 이 목록이 책장을 대신한다. */
+  const plain = document.getElementById('plain');
+  if (plain) { plain.innerHTML = '<h2>' + T.series + '</h2><ol>' + vols.map((v, i) => '<li><h3>' + v.title + '</h3><p>' + v.author + ', ' + v.year + ' · ' + v.orig + '</p>' +
+    (v.play ? '<a class="go" href="' + v.play + '" data-ev="hub-play-vol0' + (i + 1) + '-plain">' + T.play + '</a><a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-read-vol0' + (i + 1) + '-plain">' + T.read + '</a>' : '<em>' + T.soon + '</em>') + '</li>').join('') + '</ol>';
+    plain.addEventListener('click', e => { const a = e.target.closest('a[data-ev]'); if (a) gc(a.dataset.ev); }); }
+  /* 정리 시안: 첫 화면에서 바로 누르는 플레이 버튼 */
+  if (VC && vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
+    a.textContent = { ko: vols[0].title + ' ' + T.play, en: T.play + ' ' + vols[0].title, ja: vols[0].title + 'を' + T.play }[lang];
+    a.addEventListener('click', () => gc('hub-play-vol01-hero')); if (b) b.after(a); }
 })();

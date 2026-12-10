@@ -121,7 +121,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
   };
   const okGL = initGL(); if (!okGL) lens.style.display = 'none';
   const reprint = () => { if (okGL) { print(); lastKey = ''; } };
-  const start = () => { requestAnimationFrame(loop); setTimeout(reprint, 400); };
+  const start = () => { requestAnimationFrame(loop); setTimeout(reprint, 400);
+    /* 정리 시안: 첫 3초 안에 문진이 한 번 옆으로 밀렸다 돌아와 '움직이는 물건'임을 보여준다 */
+    if (root.classList.contains('vc') && !matchMedia('(prefers-reduced-motion:reduce)').matches) setTimeout(() => { if (hovering || dragging || scrollY > 40) return; tx = lens.offsetWidth * .42; setTimeout(() => { if (!hovering && !dragging) tx = 0; }, 650); }, 1500); };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
   let rt, lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { tx = ty = cx = cy = 0; lens.style.transform = ''; reprint(); }, 200); });

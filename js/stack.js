@@ -78,6 +78,7 @@ function tex(c){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColo
 
 /* ── 장면 ── */
 const canvas=document.getElementById('gl');
+{ const t=document.createElement('canvas'); if(!(t.getContext('webgl2')||t.getContext('webgl'))){ document.documentElement.classList.add('nogl'); throw new Error('WebGL 없음: 글자 목록으로 대신함'); } }
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
