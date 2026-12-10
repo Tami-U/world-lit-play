@@ -119,7 +119,7 @@ function skin(m,i){
 const STEP=()=>innerWidth<900?150:220;
 const run=document.getElementById('run');
 const hero=document.getElementById('hero'), booksUI=document.getElementById('books');
-let cur=-3, vel=0, wide=true, idle, heroH=0;
+let cur=0, vel=0, wide=true, idle, heroH=0;
 function size(){
   const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; wide=w>=900;
   cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
@@ -129,8 +129,10 @@ function size(){
   const top=wide?96:ib.top+stageInfoH+20, bot=h-(wide?120:112);
   fit=Math.min(1,Math.max(.45,(bot-top)/h*Hv/(BH*1.22*1.1)));
   stageY=(.5-((top+bot)/2)/h)*Hv;
+  // 첫 화면에서는 책이 바닥에 윗부분만 내밀고 있다가, 내리면 제자리로 올라온다
+  peekD=stageY+.5*BH*1.22*fit-(.5-(h-(wide?120:(h<700?52:92)))/h)*Hv;
 }
-let fit=1, stageY=0, stageInfoH=180;
+let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0;
 addEventListener('resize',size);
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },200); },{passive:true});
 
@@ -139,7 +141,7 @@ function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.8;
   const x=(wide?.5:0)+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
-  m.position.set(x, stageY+(near*.12+Math.sin(t*.9+m.userData.i)*.025*near)*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
+  m.position.set(x, stageY-rise+(near*.12+Math.sin(t*.9+m.userData.i)*.025*near)*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
   const out=wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
@@ -189,9 +191,10 @@ addEventListener('keydown',e=>{ if(scrollY<heroH*.9) return; const d={ArrowRight
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  const target=Math.min(TOTAL-1,Math.max(-3,(scrollY-heroH)/STEP()));
+  const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
+  const pr=Math.min(1,scrollY/Math.max(1,heroH)); rise=peekD*(1-pr*pr*(3-2*pr));
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
-  canvas.style.opacity=booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
+  booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
   const prev=cur; cur+=(target-cur)*(1-Math.exp(-dt*7.5));
   vel+=((cur-prev)-vel)*(1-Math.exp(-dt*10));
   const c=Math.round(cur);
@@ -200,7 +203,7 @@ function frame(now){
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
     skin(m,i); place(m,i-cur,now/1000);
   }
-  if(Math.abs(target-cur)<.35&&target>-.4) text(Math.max(0,Math.round(target)));
+  if(Math.abs(target-cur)<.35&&show>.6) text(Math.round(target));
   progress();
   R.render(scene,cam); requestAnimationFrame(frame);
 }

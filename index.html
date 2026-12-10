@@ -52,9 +52,10 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .h1{font-size:28px;line-height:40px;font-weight:300;letter-spacing:.01em;position:relative}
 .body{font-size:15px;line-height:24px;margin-top:24px;max-width:30em}
 .ens{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:14px;line-height:24px;margin-top:8px;color:var(--sub)}
-.down{position:absolute;left:var(--m);bottom:28px;font-size:11px;letter-spacing:.2em;color:var(--sub)}
+.shelfline{margin-top:44px;font-weight:200;font-size:40px;line-height:52px;color:#c4c3be;letter-spacing:.02em}
+.shelfline span{display:block}
 .intro{position:relative}
-.lens{position:absolute;z-index:5;display:block;width:168px;height:168px;left:calc(100% - 176px);top:96px;border-radius:50%;opacity:0;touch-action:none;cursor:grab;
+.lens{position:absolute;z-index:5;display:block;width:168px;height:168px;left:64px;top:auto;bottom:-8px;border-radius:50%;opacity:0;touch-action:none;cursor:grab;
  box-shadow:0 1px 2px rgba(30,26,20,.22),0 14px 18px -8px rgba(30,26,20,.34),0 38px 46px -22px rgba(30,26,20,.30);transition:opacity .9s ease,scale .35s var(--ease)}
 .lens.ready{opacity:1}.lens.held{scale:1.04}
 .lens canvas{display:block;width:100%;height:100%;border-radius:50%}
@@ -67,9 +68,14 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
  .h1{font-size:44px;line-height:64px;letter-spacing:.02em;white-space:nowrap}
  .body{font-size:16px;line-height:32px;margin-top:32px}
  .ens{font-size:16px;margin-top:16px}
- .lens{width:280px;height:280px;left:300px;top:96px;cursor:default}
+ .lens{width:280px;height:280px;left:210px;top:auto;bottom:-104px;cursor:default}
+ .shelfline{margin-top:88px;font-size:56px;line-height:72px;white-space:nowrap}
+ .shelfline span{display:inline}
+ .shelfline span+span::before{content:"·";margin:0 .45em;color:#d6d5d0}
+ .intro{max-width:none}
+ .intro .h1,.intro .body{max-width:620px}
 }
-#gl,.books{opacity:0}
+.books{opacity:0}
 .rail{position:absolute}
 .rail i{position:absolute;background:var(--sub)}
 .rail .knob{position:absolute;border:1px solid var(--ink);will-change:transform;background:var(--paper)}
@@ -91,6 +97,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
  .rail .knob::after{top:3px;bottom:3px;left:50%;width:1px}
  .rail .lab{display:none}
 }
+@media(min-width:900px) and (max-height:780px){.lens{width:216px;height:216px;left:176px;bottom:-88px}.shelfline{margin-top:64px;font-size:48px;line-height:60px}}
+@media(max-width:899px) and (max-height:700px){.lens{width:132px;height:132px;left:36px;bottom:6px}.shelfline{margin-top:28px;font-size:34px;line-height:44px}}
 </style>
 </head>
 <body>
@@ -99,8 +107,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     <h1 class="h1">읽기 전에,<br>십 분만 살아 보는 고전.</h1>
     <p class="body">고전은 길고, 어렵고, 늘 다음으로 밀립니다. 그래서 책장 앞에 십 분짜리 입구를 냈습니다. 설치 없이 스마트폰에서 열리고, 엔딩은 원작으로 이어집니다.</p>
     <p class="ens" lang="en">Ten minutes inside a classic before you read it.</p>
+    <p class="shelfline sub" aria-hidden="true"><span>변신</span><span>동물농장</span><span>오디세이아</span></p>
   </div>
-  <p class="down">내리면 책장이 열립니다</p>
 </section>
 <div id="run"></div>
 <canvas id="gl"></canvas>
