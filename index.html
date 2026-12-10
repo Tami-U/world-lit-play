@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1211k">
+<link rel="modulepreload" href="js/stack.min.js?v=1211l">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -322,6 +322,15 @@ html .pub{padding-bottom:48px}html .publab{margin-bottom:24px}html .flow li{line
 html .flow{display:flex;flex-wrap:wrap;font-size:22px!important;font-weight:300;letter-spacing:.02em!important}
 html .flow li,html .flow li:last-child{border:0;display:block;line-height:32px}html .flow li::before{content:none}
 html .flow li+li::before{content:"\00b7";display:inline;width:auto;padding:0 12px;color:var(--sub);font-family:inherit}
+
+/* 글자 단계는 셋: 13(곁다리 정보) · 17(읽고 누르는 글) · 22(제목·핵심 행동). 그 위는 첫 줄 제목뿐 */
+html.s13 .hero .brand{font-size:13px!important}
+html .body{font-size:17px!important;line-height:28px!important}
+html.bp .cta span{font-size:22px!important}
+html .info .title{font-size:22px!important;line-height:32px!important}
+@media(max-width:899px){html.l-en .info .title{font-size:20px!important}}@media(max-width:374px){html.l-en .info .title{font-size:18px!important}}
+html.s13.bp.vc .act a i,html.s13.bp.vc .act a.sub{font-size:17px!important;line-height:24px}
+html.s13 .flow,html.s13 .flow li{font-size:17px!important}
 </style>
 </head>
 <body>
@@ -367,9 +376,9 @@ html .flow li+li::before{content:"\00b7";display:inline;width:auto;padding:0 12p
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script src="js/i18n.js?v=1211k"></script>
+<script src="js/i18n.js?v=1211l"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/lens.js?v=1211k"></script>
-<script type="module" src="js/stack.js?v=1211k"></script>
+<script src="js/lens.js?v=1211l"></script>
+<script type="module" src="js/stack.js?v=1211l"></script>
 </body>
 </html>
