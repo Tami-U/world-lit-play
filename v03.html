@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>세계문학 플레이전집</title>
+<meta name="description" content="읽기 전에, 십 분만 살아 보는 고전. 설치 없이 스마트폰에서 열리고, 엔딩은 원작으로 이어집니다.">
+<meta property="og:title" content="세계문학 플레이전집">
+<meta property="og:description" content="읽기 전에, 십 분만 살아 보는 고전.">
+<meta property="og:image" content="img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Serif+KR:wght@300;400;600&family=Song+Myung&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div id="page" class="page">
+  <header class="hd g">
+    <a class="logo" href="./"><b>세계문학 플레이전집</b><i class="en">WORLD LITERATURE PLAY COLLECTION</i></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
+    <nav id="nav" class="nav" hidden>
+      <a href="#shelf">전집</a><a href="#how">플레이 방식</a><a href="#partners">출판사 · 학교</a><a href="#credits">만든 사람들</a>
+    </nav>
+  </header>
+
+  <main>
+  <section class="top g" data-rv>
+    <div class="intro"><span class="lens" aria-hidden="true"><canvas></canvas></span>
+      <p class="cap sub fade">세계문학 플레이전집</p>
+      <h1 class="h1"><span class="ln"><span>읽기 전에,</span></span><span class="ln"><span>십 분만 살아 보는 고전.</span></span></h1>
+      <p class="body ip fade">고전은 길고, 어렵고, 늘 다음으로 밀립니다. 그래서 책장 앞에 십 분짜리 입구를 냈습니다. 설치 없이 스마트폰에서 열리고, 엔딩은 원작으로 이어집니다.</p>
+      <p class="ens en sub fade" lang="en">Ten minutes inside a classic before you read it.</p>
+    </div>
+    <div class="shelfwrap" id="shelf">
+      <div class="scroller" id="scroller"><div class="track"><div class="shelf" role="tablist" aria-label="전집">
+        <a class="bar" href="https://tami-u.github.io/MET_Metamorphosis_web/"><b class="pwl">플레이</b></a>
+        <button class="sp s1" role="tab" aria-selected="true" type="button"><span class="in"><img class="bg" src="img/house.jpg" alt=""><img class="tl" src="img/titleV_light.png" alt="변신"><span class="en n">I</span></span></button>
+        <button class="sp s2" role="tab" aria-selected="false" type="button"><span class="in"><span class="vt sm">동물농장</span><span class="vs">준비 중</span><span class="en n">II</span></span></button>
+        <button class="sp s2 s3" role="tab" aria-selected="false" type="button"><span class="in"><span class="vt sm">오디세이아</span><span class="vs">준비 중</span><span class="en n">III</span></span></button><span class="sp gh w" aria-hidden="true"><span class="in"><span class="en n">IV</span></span></span><span class="sp gh w" aria-hidden="true"><span class="in"><span class="en n">V</span></span></span><span class="sp gh w" aria-hidden="true"><span class="in"><span class="en n">VI</span></span></span>
+      </div><i class="snap"></i><i class="snap"></i><i class="snap"></i></div></div>
+      <i class="rule"></i>
+      <p class="cap sub hint fade"><span>옆으로 밀어 넘기세요</span><span class="en" id="count">I / III</span></p>
+    </div>
+  </section>
+
+  <section class="det g" id="detail" aria-live="polite" data-rv>
+    <i class="rule"></i>
+    <p class="cap sub lab fade"><span id="d-no">제1권</span> <span class="en" id="d-vol">Vol. I</span></p>
+    <div class="dl">
+      <h2 class="title sm"><span class="ln"><span id="d-title">변신</span></span></h2>
+      <p class="lead"><span class="ln"><span><span id="d-author">프란츠 카프카</span> <span class="en" id="d-year">1915</span></span></span></p>
+      <p class="meta sub"><span class="ln"><span id="d-meta">플레이 약 10분 · 한국어 · English · 日本語</span></span></p>
+    </div>
+    <div class="dr">
+      <p class="body fade" id="d-desc">어느 날 아침, 그레고르가 방에서 나오지 않는다.<br>당신은 문 밖에 남은 가족이다.<br>게임은 문 밖을, 책은 문 안을 보여 줍니다.</p>
+      <a class="lk fade" id="d-play" href="https://tami-u.github.io/MET_Metamorphosis_web/">지금 플레이</a>
+    </div>
+  </section>
+
+  <section class="how g" id="how" data-rv>
+    <i class="rule"></i>
+    <p class="cap sub lab fade">플레이 방식</p>
+    <div class="it fade"><p class="cap en sub">I</p><h3 class="h3 sm">열다</h3><p class="body">링크 하나면 됩니다. 설치도, 가입도 없습니다.</p></div>
+    <div class="it fade"><p class="cap en sub">II</p><h3 class="h3 sm">살다</h3><p class="body">십 분 동안 이야기 속 한 사람이 됩니다. 선택은 기록으로 남습니다.</p></div>
+    <div class="it fade"><p class="cap en sub">III</p><h3 class="h3 sm">읽다</h3><p class="body">엔딩이 원작으로 가는 문을 엽니다. 나머지는 책에 있습니다.</p></div>
+  </section>
+
+  <section class="b2b g" id="partners" data-rv>
+    <i class="rule"></i>
+    <p class="cap sub lab fade">출판사 · 학교</p>
+    <p class="big"><span class="ln"><span>전집의 한 권을,</span></span><span class="ln"><span>십 분짜리 입구로 만들어 드립니다.</span></span></p>
+  </section>
+  </main>
+
+  <footer class="ft g" id="credits" data-rv>
+    <i class="rule"></i>
+    <p class="cap sub lab fade">만든 사람들</p>
+    <p class="meta mk fade">박타미 · 이시윤 · 정은주</p>
+    <p class="cap en sub cr fade">© 2026 WORLD LITERATURE PLAY COLLECTION</p>
+  </footer>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>
