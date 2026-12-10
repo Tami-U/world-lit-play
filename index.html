@@ -6,7 +6,7 @@
 <title>세계문학 플레이전집</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f1f1ef;--ink:#171716;--sub:#7b7a76;--line:#cfcec9;--m:20px}
 @media(min-width:900px){:root{--m:48px}}
@@ -14,7 +14,7 @@
 html{background:var(--paper);color:var(--ink);font-family:"Noto Serif KR",serif;-webkit-font-smoothing:antialiased}
 body{overflow-x:hidden}
 #run{width:1px}
-canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block}
 .ui{position:fixed;inset:0;pointer-events:none}
 .ui a{pointer-events:auto;color:inherit}
 .brand{position:absolute;top:20px;left:0;right:0;text-align:center;font-weight:400;font-size:14px;letter-spacing:.14em}
@@ -100,7 +100,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media(min-width:900px) and (max-height:780px){.lens{width:216px;height:216px;left:176px;bottom:-88px}.shelfline{margin-top:64px;font-size:48px;line-height:60px}}
 @media(max-width:899px) and (max-height:700px){.lens{width:132px;height:132px;left:36px;bottom:6px}.shelfline{margin-top:28px;font-size:34px;line-height:44px}}
 /* 시안 B (?v=b) */
-.vb #far{position:fixed;inset:0;width:100%;height:100%;filter:blur(7px);opacity:.92}
+.vb #far{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;filter:blur(7px);opacity:.92}
 @media(max-width:899px){.vb #far{filter:none;opacity:1}}
 .vb .vname{position:fixed;left:14px;top:0;height:100vh;height:100svh;display:flex;align-items:center;writing-mode:vertical-rl;font-weight:200;font-size:calc((100vh - 40px)/9.45);line-height:1;letter-spacing:0;white-space:nowrap;color:var(--ink);opacity:0}
 .vb .brand{transition:opacity .4s}.vb.shelf .brand{opacity:0}
@@ -128,18 +128,66 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
  .vb .vcorner span:first-child{font-family:"Cormorant Garamond",serif;letter-spacing:.28em}
  .vb .act{left:0;bottom:60px;font-size:13px}
 }
+.lang{display:flex;gap:10px;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.2em}
+.lang a{color:var(--sub);text-decoration:none;pointer-events:auto;padding:6px 0}
+.lang a.on{color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:1px}
+.hero>.lang{position:absolute;right:var(--m);top:56px}
+@media(min-width:900px){.hero>.lang{top:18px}}
+html,body{touch-action:pan-y pinch-zoom}
+.l-en .vname{font-family:"Cormorant Garamond",serif;font-weight:300;letter-spacing:.01em}
+.l-en .h1{letter-spacing:0}.l-en .shelfline{font-family:"Cormorant Garamond",serif;font-weight:300}
+.ask{font-size:10px;letter-spacing:.2em;color:var(--sub);text-decoration:none;pointer-events:auto}
+.hero>.ask{position:absolute;left:var(--m);top:60px}
+@media(min-width:900px){.hero>.ask{top:22px}}
+.pub{position:relative;z-index:3;min-height:100vh;min-height:100svh;background:var(--paper);display:flex;align-items:flex-end;padding:0 var(--m) 56px;border-top:1px solid var(--ink)}
+.pubin{width:min(420px,100%)}
+.publab{font-size:10px;letter-spacing:.24em;color:var(--sub);margin-bottom:20px}
+.flow{list-style:none;margin:0;padding:0;font-size:11px;letter-spacing:.14em;counter-reset:f}
+.flow li{counter-increment:f;display:flex;gap:14px;border-top:1px solid var(--line);line-height:34px}
+.flow li::before{content:"(0" counter(f) ")";font-family:"Cormorant Garamond",serif;color:var(--sub);width:30px}
+.flow li:last-child{border-bottom:1px solid var(--ink)}
+.pubask{margin-top:40px;font-size:10px;letter-spacing:.2em;color:var(--sub);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#mail{font:inherit;font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.04em;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:0 0 4px;cursor:pointer;transition:letter-spacing .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#mail:hover{letter-spacing:.1em}#mail:active{opacity:.5}
+.totop{display:inline-block;margin-top:48px;font-size:10px;letter-spacing:.2em;color:var(--sub);text-decoration:none}
+.toast{position:fixed;z-index:9;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.12em;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* 문진은 첫 제목 한 단어 위에 통째로 얹는다: 그 단어는 유리 속에서 읽히고, 나머지 제목은 가리지 않는다 */
+.shelfline span:first-child{width:168px;height:168px;line-height:168px;text-align:center;font-size:32px;white-space:nowrap}
+.lens{left:0;bottom:104px}
+@media(min-width:900px){
+ .shelfline span:first-child{display:inline-block;width:280px;height:auto;line-height:inherit;font-size:inherit}
+ .lens{left:0;bottom:-104px}
+}
+@media(min-width:900px) and (max-height:780px){.lens{left:0;bottom:-78px}.shelfline span:first-child{width:216px}}
+@media(max-width:899px) and (max-height:700px){.lens{left:0;bottom:88px}.shelfline span:first-child{width:132px;height:132px;line-height:132px;font-size:26px}}
+.l-en .shelfline span:first-child{font-size:12px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;color:#a9a8a3}
+@media(min-width:900px){.l-en .shelfline span:first-child{display:inline-flex;vertical-align:middle;font-size:20px;height:72px}
+ .shelfline{margin-top:150px}}
+@media(min-width:900px) and (max-height:780px){.shelfline{margin-top:112px}}
+@media(max-width:899px){.l-en .h1{font-size:21px}.l-ja .h1{font-size:23px;letter-spacing:0}}
 </style>
 </head>
 <body>
 <section class="hero" id="hero">
+  <nav class="lang" aria-label="Language"></nav>
+  <a class="ask" href="#pub" data-t="ask"></a>
   <div class="intro"><span class="lens" aria-hidden="true"><canvas></canvas></span>
-    <h1 class="h1">읽기 전에,<br>십 분만 살아 보는 고전.</h1>
-    <p class="body">고전은 길고, 어렵고, 늘 다음으로 밀립니다. 그래서 책장 앞에 십 분짜리 입구를 냈습니다. 설치 없이 스마트폰에서 열리고, 엔딩은 원작으로 이어집니다.</p>
-    <p class="ens" lang="en">Ten minutes inside a classic before you read it.</p>
+    <h1 class="h1">아직 안 읽은 그 책.</h1>
+    <p class="body">십 분만 해 보세요.<br>나머지는 책에 있습니다.</p>
     <p class="shelfline sub" aria-hidden="true"><span>변신</span><span>동물농장</span><span>오디세이아</span></p>
   </div>
 </section>
 <div id="run"></div>
+<section class="pub" id="pub">
+  <div class="pubin">
+    <p class="publab" data-t="pubLab"></p>
+    <ol class="flow"><li data-t="play"></li><li data-t="ending"></li><li data-t="read"></li></ol>
+    <p class="pubask"><span data-t="ask"></span><button type="button" id="mail">tamiwriter@naver.com</button></p>
+    <a class="totop" href="#hero" data-t="top"></a>
+  </div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="gl"></canvas>
 <div class="ui">
   <div class="brand">세계문학 플레이전집<small>WORLD LITERATURE PLAY COLLECTION</small></div>
@@ -156,6 +204,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
+<script src="js/i18n.js"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="js/lens.js"></script>
 <script type="module" src="js/stack.js"></script>
