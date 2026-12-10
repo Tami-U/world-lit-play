@@ -118,14 +118,15 @@ function skin(m,i){
 /* ── 스크롤: 값은 바로 쓰지 않고 한 박자 늦게 따라간다 ── */
 const STEP=()=>innerWidth<900?150:220;
 const run=document.getElementById('run');
-let cur=0, vel=0, wide=true, idle;
+const hero=document.getElementById('hero'), booksUI=document.getElementById('books');
+let cur=-3, vel=0, wide=true, idle, heroH=0;
 function size(){
   const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; wide=w>=900;
   cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
-  run.style.height=(TOTAL-1)*STEP()+h+'px';
+  heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+'px';
 }
 addEventListener('resize',size);
-addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ const t=Math.round(scrollY/STEP())*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },160); },{passive:true});
+addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ const y=scrollY-heroH; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },160); },{passive:true});
 
 const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 function place(m,d,t){
@@ -165,16 +166,18 @@ act.style.transition='opacity .5s';
 const rail=$('rail'), knob=$('knob'), lab=$('lab'); let labI=-1;
 for(let k=0;k<=8;k++){ const t=document.createElement('i'); t.style.top=(k/8*100)+'%'; rail.insertBefore(t,knob); }
 function progress(){
-  const y=cur/Math.max(1,TOTAL-1)*rail.clientHeight;
+  const y=Math.max(0,cur)/Math.max(1,TOTAL-1)*rail.clientHeight;
   lab.style.transform='translateY('+y.toFixed(1)+'px)';
   knob.style.transform='translateY('+y.toFixed(1)+'px) scaleY('+(1+Math.min(.7,Math.abs(vel)*7)).toFixed(3)+')';   // 빨리 넘길수록 표식이 늘어난다
-  const i=Math.round(cur); if(i!==labI){ labI=i; lab.innerHTML='<b>'+roman(i+1)+'</b>'+(vol(i).title||'준비 중'); }
+  const i=Math.max(0,Math.round(cur)); if(i!==labI){ labI=i; lab.innerHTML='<b>'+roman(i+1)+'</b>'+(vol(i).title||'준비 중'); }
 }
 
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  const target=Math.min(TOTAL-1,Math.max(0,scrollY/STEP()));
+  const target=Math.min(TOTAL-1,Math.max(-3,(scrollY-heroH)/STEP()));
+  const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
+  canvas.style.opacity=booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
   const prev=cur; cur+=(target-cur)*(1-Math.exp(-dt*7.5));
   vel+=((cur-prev)-vel)*(1-Math.exp(-dt*10));
   const c=Math.round(cur);
@@ -183,7 +186,7 @@ function frame(now){
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
     skin(m,i); place(m,i-cur,now/1000);
   }
-  if(Math.abs(target-cur)<.35) text(Math.round(target));
+  if(Math.abs(target-cur)<.35&&target>-.4) text(Math.max(0,Math.round(target)));
   progress();
   R.render(scene,cam); requestAnimationFrame(frame);
 }
