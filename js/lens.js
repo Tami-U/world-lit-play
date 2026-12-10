@@ -40,7 +40,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     return true;
   };
   // 첫 화면 글자를 글자 하나하나 제자리에 다시 찍는다(알파만 쓴다)
-  const PEEK = new URLSearchParams(location.search).get('lens') !== 'off';   // 맛보기 렌즈가 기본
+  const PEEK = true;   // 맛보기 렌즈가 기본
   // 원 안에 문장을 줄마다 현 길이에 맞춰 가운데로 앉힌다
   const sentence = (x, text, cx, cy, r, t) => {   // t: 나타나기 시작한 뒤 흐른 ms (없으면 다 보임)
     const words = text.split(' '); x.globalAlpha = 1;

@@ -30,7 +30,7 @@
   const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
-  const VC = q.get('v') !== 'b' && q.get('v') !== 'a'; if (VC) root.classList.add('vc'); if (VC) root.classList.add('b' + (/^(a|b|c|a1|a2|p|t)$/.test(q.get('btn') || '') ? q.get('btn') : 'p'));   // 정리 시안
+  root.classList.add('vc', 'bp');
   let font = '"Noto Serif KR"';
   if (lang === 'ja') {
     const l = document.createElement('link'); l.rel = 'stylesheet';
@@ -66,7 +66,7 @@
     (v.play ? '<a class="go" href="' + v.play + '" data-ev="hub-play-vol0' + (i + 1) + '-plain">' + T.play + '</a><a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-read-vol0' + (i + 1) + '-plain">' + T.read + '</a>' : '<em>' + T.soon + '</em>') + '</li>').join('') + '</ol>';
     plain.addEventListener('click', e => { const a = e.target.closest('a[data-ev]'); if (a) gc(a.dataset.ev); }); }
   /* 정리 시안: 첫 화면에서 바로 누르는 플레이 버튼 */
-  if (VC && vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
+  if (vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
     a.innerHTML = '<b></b><span>' + { ko: vols[0].title + ' ' + T.play, en: T.play + ' ' + vols[0].title, ja: vols[0].title + 'を' + T.play }[lang] + '</span><i>' + T.mins + '</i>';
     a.addEventListener('click', () => gc('hub-play-vol01-hero')); if (b) b.after(a); }
 })();
