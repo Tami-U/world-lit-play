@@ -40,6 +40,22 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     return true;
   };
   // 첫 화면 글자를 글자 하나하나 제자리에 다시 찍는다(알파만 쓴다)
+  const PEEK = new URLSearchParams(location.search).get('lens') === 'peek';
+  // 원 안에 문장을 줄마다 현 길이에 맞춰 가운데로 앉힌다
+  const sentence = (x, text, cx, cy, r) => {
+    const words = text.split(' '); x.globalAlpha = 1;
+    for (let fs = r * .34; fs > 3; fs *= .94) {
+      x.font = `400 ${fs}px "Cormorant Garamond","Noto Serif KR",serif`; const lh = fs * 1.32;
+      for (let n = 1; n * lh <= r * 1.7; n++) {
+        const lines = []; let k = 0;
+        for (let i = 0; i < n && k < words.length; i++) { const y = (i - (n - 1) / 2) * lh, half = Math.abs(y) + lh * .5; if (half >= r) break;
+          const w = 2 * Math.sqrt(r * r - half * half); let line = '';
+          while (k < words.length && x.measureText(line ? line + ' ' + words[k] : words[k]).width <= w) { line = line ? line + ' ' + words[k] : words[k]; k++; }
+          lines.push([line, y]); }
+        if (k === words.length) { x.textAlign = 'center'; lines.forEach(([l, y]) => x.fillText(l, cx, cy + y + fs * .32)); x.textAlign = 'left'; return; }
+      }
+    }
+  };
   const print = () => {
     const D = lens.offsetWidth, pad = Math.ceil(D * .8), ir = intro.getBoundingClientRect();
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -51,6 +67,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) {
       const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
+      /* 시안 ?lens=peek: 목차 제목 자리에는 제목 대신 그 권 원작 첫 문장을 찍는다(문진 안에서만 보인다) */
+      const pk = PEEK && el.closest('.shelfline [data-i]');
+      if (pk) { if (pk.__done === c2) continue; pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { const r = pk.getBoundingClientRect(); sentence(x, v.first, r.left + r.width / 2, r.top + r.height / 2, D / 4.2 * .9); continue; } }
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
@@ -83,8 +102,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   // 문진은 읽는 자리를 따라간다: 마우스가 있으면 마우스를, 손가락으로는 끌어서 옮긴다
-  const clampTo = (x, y) => { const D = lens.offsetWidth, w = intro.clientWidth, h = intro.clientHeight;
-    return [Math.min(Math.max(x, -D * .25), w - D * .75) - lens.offsetLeft, Math.min(Math.max(y, -D * .25), h - D * .6) - lens.offsetTop]; };
+  const clampTo = (x, y) => { const D = lens.offsetWidth, sl = intro.querySelector('.shelfline'), w = Math.max(intro.clientWidth, sl ? sl.offsetLeft + sl.scrollWidth + D * .25 : 0), h = intro.clientHeight;   // 마지막 제목까지 닿게
+    const lr = lens.getBoundingClientRect(), ir = intro.getBoundingClientRect();   // 문진의 제자리(옮기기 전)를 화면 좌표로 잰다
+    return [Math.min(Math.max(x, -D * .25), w - D * .75) - (lr.left - cx - ir.left), Math.min(Math.max(y, -D * .25), h - D * .6) - (lr.top - cy - ir.top)]; };
   const follow = e => { const h = intro.getBoundingClientRect(), D = lens.offsetWidth; [tx, ty] = clampTo(e.clientX - h.left - D / 2, e.clientY - h.top - D / 2); };
   intro.addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true; follow(e); });
   intro.addEventListener('pointerleave', () => { if (dragging) return; hovering = false; tx = 0; ty = 0; });
@@ -96,11 +116,14 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;
     if (Math.abs(tx - cx) < .02) cx = tx; if (Math.abs(ty - cy) < .02) cy = ty;
     lens.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)`;
+    root.classList.toggle('lens-away', Math.hypot(cx, cy) > lens.offsetWidth * .4);   // 문진이 떠나면 첫 제목도 다른 제목과 같은 크기로
     draw(); requestAnimationFrame(loop);
   };
   const okGL = initGL(); if (!okGL) lens.style.display = 'none';
   const reprint = () => { if (okGL) { print(); lastKey = ''; } };
-  const start = () => { requestAnimationFrame(loop); setTimeout(reprint, 400); };
+  const start = () => { requestAnimationFrame(loop); setTimeout(reprint, 400);
+    /* 정리 시안: 첫 3초 안에 문진이 한 번 옆으로 밀렸다 돌아와 '움직이는 물건'임을 보여준다 */
+    if (root.classList.contains('vc') && !matchMedia('(prefers-reduced-motion:reduce)').matches) setTimeout(() => { if (hovering || dragging || scrollY > 40) return; tx = lens.offsetWidth * .42; setTimeout(() => { if (!hovering && !dragging) tx = 0; }, 650); }, 1500); };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
   let rt, lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { tx = ty = cx = cy = 0; lens.style.transform = ''; reprint(); }, 200); });

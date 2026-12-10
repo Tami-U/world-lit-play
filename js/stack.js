@@ -78,6 +78,7 @@ function tex(c){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColo
 
 /* ── 장면 ── */
 const canvas=document.getElementById('gl');
+{ const t=document.createElement('canvas'); if(!(t.getContext('webgl2')||t.getContext('webgl'))){ document.documentElement.classList.add('nogl'); throw new Error('WebGL 없음: 글자 목록으로 대신함'); } }
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
@@ -207,7 +208,7 @@ canvas.addEventListener('click',e=>{ if(scrollY<heroH*.9) return; const i=hit(e)
 canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; canvas.style.cursor=scrollY>=heroH*.9&&hit(e)>=0?'pointer':''; });
 /* 폰: 좌우로 밀어도 넘어간다 (위아래 스크롤은 그대로). 손가락을 따라오고, 떼면 가까운 권에 선다. */
 { let sx=0, sy=0, s0=0, lock=0, lx=0, lt=0, vx=0;
-  addEventListener('touchstart',e=>{ if(e.touches.length!==1||scrollY<heroH*.9||scrollY>heroH+(TOTAL-1)*STEP()+4||e.target.closest('a,button')){ lock=-1; return; } const t=e.touches[0]; sx=lx=t.clientX; sy=t.clientY; s0=scrollY; lock=0; vx=0; lt=e.timeStamp; },{passive:true});
+  addEventListener('touchstart',e=>{ if(e.touches.length!==1||scrollY<heroH*.9||scrollY>heroH+(TOTAL-1)*STEP()+4||e.target.closest('a,button,.fbar,.fveil')){ lock=-1; return; } const t=e.touches[0]; sx=lx=t.clientX; sy=t.clientY; s0=scrollY; lock=0; vx=0; lt=e.timeStamp; },{passive:true});
   addEventListener('touchmove',e=>{ if(lock<0) return; const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
     if(!lock){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1; if(lock<0) return; }
     if(e.cancelable) e.preventDefault();
@@ -221,10 +222,34 @@ document.querySelectorAll('.shelfline [data-i]').forEach(el=>{ const go=()=>{ tr
 { const ln=document.querySelector('.lens'), first=document.querySelector('.shelfline [data-i]'); let p0=null;
   if(ln&&first){ ln.addEventListener('pointerdown',e=>{ p0=[e.clientX,e.clientY]; });
     ln.addEventListener('pointerup',e=>{ if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<8) first.click(); p0=null; }); } }
-addEventListener('keydown',e=>{ if(scrollY<heroH*.9) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
+addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.classList.contains('finding')) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
   if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round((scrollY-heroH)/STEP())+d); });
 
 /* ── 시안 B 부속 ── */
+/* 찾기: 제목·저자(한·영·일)·원제·권 번호. 고르면 책장이 그 권으로 넘어간다. 먼 권은 1초 안에. */
+{ const H=document.documentElement, fq=document.getElementById('fq'), fres=document.getElementById('fres'); let hits=[], sel=0, jump=0;
+  const norm=x=>x.toLowerCase().normalize('NFKC').replace(/[\s·・.,'’-]/g,'');
+  const esc=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const mark=(t,q)=>{ const k=t.toLowerCase().indexOf(q.trim().toLowerCase()); return k<0||!q.trim()?esc(t):esc(t.slice(0,k))+'<mark>'+esc(t.slice(k,k+q.trim().length))+'</mark>'+esc(t.slice(k+q.trim().length)); };
+  const draw=()=>{ const q=fq.value, n=norm(q); hits=[];
+    if(n){ const num=/^\d+$/.test(n)?+n:0; L.keys.forEach((k,i)=>{ if(norm(k).includes(n)||num===i+1) hits.push(i); }); hits=hits.slice(0,5); }
+    sel=Math.min(sel,Math.max(0,hits.length-1));
+    fres.innerHTML=!n?'':hits.length?hits.map((i,k)=>'<li role="option" data-i="'+i+'"'+(k===sel?' class="on" aria-selected="true"':'')+'><b>('+String(i+1).padStart(2,'0')+')</b><span>'+mark(REAL[i].title,q)+'</span><u>'+mark(REAL[i].author,q)+'</u></li>').join(''):'<li class="none">'+T.none+'</li>'; };
+  const close=()=>{ H.classList.remove('finding'); fq.blur(); };
+  const open=()=>{ H.classList.add('finding'); fq.value=''; sel=0; draw(); fq.placeholder=T.findPh; fq.focus(); };
+  const far2=i=>{ const to=heroH+i*STEP(), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||matchMedia('(prefers-reduced-motion:reduce)').matches){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
+    const t0=performance.now(), id=++jump; const step=t=>{ if(id!==jump) return; const p=Math.min(1,(t-t0)/900), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; scrollTo(0,from+(to-from)*e); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const pick=i=>{ close(); track('hub-find-vol'+String(i+1).padStart(2,'0')); far2(i); };
+  document.getElementById('fword').addEventListener('click',open);
+  document.getElementById('fclose').addEventListener('click',close);
+  document.getElementById('fveil').addEventListener('click',close);
+  fq.addEventListener('input',()=>{ sel=0; draw(); });
+  fq.addEventListener('keydown',e=>{ if(e.isComposing) return;
+    if(e.key==='Escape') close(); else if(e.key==='Enter'){ if(hits.length) pick(hits[sel]); }
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){ if(!hits.length) return; e.preventDefault(); sel=(sel+(e.key==='ArrowDown'?1:hits.length-1))%hits.length; draw(); } });
+  fres.addEventListener('click',e=>{ const li=e.target.closest('li[data-i]'); if(li) pick(+li.dataset.i); });
+  addEventListener('scroll',()=>{ const past=scrollY>heroH+(TOTAL-1)*STEP()+40; H.classList.toggle('past',past); if(H.classList.contains('finding')&&(past||scrollY<heroH*.5)) close(); },{passive:true});
+}
 let far, fg, vname, vlist;
 const p2=n=>'('+String(n).padStart(2,'0')+')';
 if(VB){
