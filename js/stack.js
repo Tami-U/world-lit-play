@@ -110,7 +110,7 @@ function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.62;
   const x=(wide?.5:0)+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap);
-  m.position.set(x, (wide?-.1:-.55)+near*.12+Math.sin(t*.9+m.userData.i)*.025*near, -ss(0,1,a)*.5-Math.max(0,a-1)*.05);
+  m.position.set(x, (wide?-.1:-.55)+near*.12+Math.sin(t*.9+m.userData.i)*.025*near, -ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05));
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
   const out=wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
