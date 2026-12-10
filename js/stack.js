@@ -8,6 +8,7 @@ const REAL = [
   { title:'오디세이아', author:'호메로스', year:'기원전 8세기경', orig:'Odysseia', line:'준비 중입니다.', art:'img/covers/03.jpg', dark:true },
 ];
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
+const VB = new URLSearchParams(location.search).get('v')==='b';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
 const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', line:'준비 중입니다.', blank:true };
 const roman = n => { const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s=''; for(const [v,r] of m) while(n>=v){s+=r;n-=v;} return s; };
@@ -126,13 +127,14 @@ function size(){
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
-  const top=wide?96:ib.top+stageInfoH+20, bot=h-(wide?120:112);
-  fit=Math.min(1,Math.max(.45,(bot-top)/h*Hv/(BH*1.22*1.1)));
+  const top=VB?(wide?64:96):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?104:196):(wide?120:112));
+  if(VB){ far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect; }
+  fit=Math.min(VB&&!wide?1.3:1,Math.max(.45,(bot-top)/h*Hv/(BH*1.22*1.1)));
   stageY=(.5-((top+bot)/2)/h)*Hv;
   // 첫 화면에서는 책이 바닥에 윗부분만 내밀고 있다가, 내리면 제자리로 올라온다
   peekD=stageY+.5*BH*1.22*fit-(.5-(h-(wide?120:(h<700?52:92)))/h)*Hv;
 }
-let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0;
+let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0;
 addEventListener('resize',size);
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },200); },{passive:true});
 
@@ -140,11 +142,11 @@ const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
 function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.8;
-  const x=(wide?.5:0)+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
+  const x=(VB?cx:(wide?.5:0))+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
   m.position.set(x, stageY-rise+(near*.12+Math.sin(t*.9+m.userData.i)*.025*near)*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
-  const out=wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
+  const out=VB? 1-ss(.35,.95,-d) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
   m.scale.setScalar((.92+near*.3)*Math.max(.001,out)*fit);
   m.visible=a<6.6&&out>.01;
 }
@@ -160,6 +162,7 @@ function words(i){
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
   act.innerHTML=v.play?`<a href="${v.play}">플레이</a><a class="sub" href="${v.read}" target="_blank" rel="noopener">원작 읽기</a>`:(v.blank?'':'<em>준비 중</em>');
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
+  if(VB) vwords(i);
   [...info.querySelectorAll('.ln>span')].forEach((e,k)=>e.style.transitionDelay=(k*55)+'ms');
 }
 function text(i){
@@ -188,6 +191,22 @@ canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; c
 addEventListener('keydown',e=>{ if(scrollY<heroH*.9) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
   if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round((scrollY-heroH)/STEP())+d); });
 
+/* ── 시안 B 부속 ── */
+let far, fg, vname, vlist;
+const p2=n=>'('+String(n).padStart(2,'0')+')';
+if(VB){
+  document.documentElement.classList.add('vb');
+  far=document.createElement('canvas'); far.id='far'; fg=far.getContext('2d'); canvas.before(far);
+  vname=document.createElement('div'); vname.className='vname'; vname.textContent='세계문학 플레이전집'; far.before(vname);
+  vlist=document.createElement('ol'); vlist.className='vlist'; booksUI.appendChild(vlist);
+  const c=document.createElement('div'); c.className='vcorner'; c.innerHTML='<span>WORLD LITERATURE PLAY COLLECTION</span><span>십 분만 살아 보는 고전</span>'; booksUI.appendChild(c);
+}
+function vwords(i){
+  const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
+  for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||'준비 중'}</span><i>${v.author||''}</i></li>`; }
+  vlist.innerHTML=h;
+  $('t-vol').innerHTML=p2(i+1)+'<i>/ '+p2(TOTAL)+'</i>';
+}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
@@ -205,7 +224,13 @@ function frame(now){
   }
   if(Math.abs(target-cur)<.35&&show>.6) text(Math.round(target));
   progress();
-  R.render(scene,cam); requestAnimationFrame(frame);
+  if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
+    const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
+    f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
+    books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
+    document.documentElement.classList.toggle('shelf',show>.5); vname.style.opacity=show.toFixed(3);
+  } else R.render(scene,cam);
+  requestAnimationFrame(frame);
 }
 
 (async()=>{
