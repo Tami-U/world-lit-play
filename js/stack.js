@@ -42,7 +42,13 @@ function cover(i){
     g.font='15px "Cormorant Garamond"'; g.fillText('WORLD LITERATURE PLAY COLLECTION  ·  '+roman(i+1),W/2,H-48);
     grain(g,W,H,10);
   }
+  hinge(g,v.dark);
   return tex(c);
+}
+function hinge(g,dark){
+  let gr=g.createLinearGradient(34,0,62,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.45,dark?'rgba(255,255,255,.13)':'rgba(0,0,0,.2)'); gr.addColorStop(.6,dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.35)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(34,0,28,H);
+  gr=g.createLinearGradient(0,0,26,0); gr.addColorStop(0,'rgba(0,0,0,.22)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,26,H);
+  gr=g.createLinearGradient(W-10,0,W,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.12)'); g.fillStyle=gr; g.fillRect(W-10,0,10,H);
 }
 function spine(i){
   const v=vol(i), c=document.createElement('canvas'); c.width=SW; c.height=H; const g=c.getContext('2d');
@@ -51,6 +57,7 @@ function spine(i){
   g.fillStyle=v.dark?'#f1f1ef':'#171716';
   if(v.title) vtext(g,v.title,SW/2,60,36,8,400);
   g.fillStyle=v.dark?'rgba(241,241,239,.7)':'#f1f1ef'; g.font='italic 22px "Cormorant Garamond"'; g.textAlign='center'; g.fillText(roman(i+1),SW/2,H-60);
+  const gr=g.createLinearGradient(0,0,SW,0); gr.addColorStop(0,'rgba(0,0,0,.28)'); gr.addColorStop(.3,'rgba(0,0,0,0)'); gr.addColorStop(.62,v.dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.3)'); gr.addColorStop(1,'rgba(0,0,0,.2)'); g.fillStyle=gr; g.fillRect(0,0,SW,H);
   return tex(c);
 }
 function pages(vertical){
@@ -73,24 +80,34 @@ sun.shadow.mapSize.set(2048,2048); sun.shadow.radius=14; sun.shadow.blurSamples=
 Object.assign(sun.shadow.camera,{left:-12,right:12,top:8,bottom:-8,near:1,far:40}); scene.add(sun);
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(80,40),new THREE.ShadowMaterial({opacity:.13})); wall.position.z=-.75; wall.receiveShadow=true; scene.add(wall);
 
-const BW=2, BH=2.9, BD=.3;
-const geo=new THREE.BoxGeometry(BW,BH,BD);
+const BW=2, BH=2.9, BD=.34, BT=.035, OH=.055;                       // 책 크기, 표지 두께, 표지가 속지보다 나온 만큼
 const edgeV=pages(true), edgeH=pages(false);
-const POOL=13, books=[];
-for(let k=0;k<POOL;k++){
-  const mats=[0,1,2,3,4,5].map(()=>new THREE.MeshStandardMaterial({roughness:.82,metalness:0}));
-  mats[0].map=edgeV; mats[2].map=edgeH; mats[3].map=edgeH;            // 배·머리·밑: 종이 단면
-  const m=new THREE.Mesh(geo,mats); m.castShadow=true; m.receiveShadow=true; m.userData.i=-1; scene.add(m); books.push(m);
+const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.8,metalness:0},o));
+const gBoard=new THREE.BoxGeometry(BW,BH,BT);
+const gBlock=new THREE.BoxGeometry(BW-OH-.03,BH-2*OH,BD-2*BT);
+const gSpine=new THREE.CylinderGeometry(BD/2,BD/2,BH,20,1,false,Math.PI,Math.PI);
+const paper=std({color:0xf4f2ea});
+const blockMats=[std({map:edgeV}),paper,std({map:edgeH}),std({map:edgeH}),paper,paper];
+function makeBook(){
+  const g=new THREE.Group();
+  const edge=std({color:0xdedcd6}), face=std({}), backM=std({color:0xe4e3de}), sp=std({});
+  const front=new THREE.Mesh(gBoard,[edge,edge,edge,edge,face,edge]); front.position.z=(BD-BT)/2;
+  const back=new THREE.Mesh(gBoard,[edge,edge,edge,edge,edge,backM]); back.position.z=-(BD-BT)/2;
+  const block=new THREE.Mesh(gBlock,blockMats); block.position.x=(.03-OH)/2;
+  const spine=new THREE.Mesh(gSpine,[sp,edge,edge]); spine.position.x=-BW/2+.005; spine.scale.x=.42;   // 둥근 책등
+  for(const m of [front,back,block,spine]){ m.castShadow=true; m.receiveShadow=true; g.add(m); }
+  g.userData={i:-1,edge,face,backM,sp}; return g;
 }
+const POOL=13, books=[];
+for(let k=0;k<POOL;k++){ const b=makeBook(); scene.add(b); books.push(b); }
 const cache=new Map();
 function skin(m,i){
-  if(m.userData.i===i) return; m.userData.i=i;
+  const u=m.userData; if(u.i===i) return; u.i=i;
   if(!cache.has(i)) cache.set(i,{c:cover(i),s:spine(i)});
-  const t=cache.get(i), v=vol(i), back=v.dark?0x0b0a09:0xe4e3de;
-  m.material[4].map=t.c; m.material[4].color.set(0xffffff);         // 앞표지 (+z)
-  m.material[1].map=t.s; m.material[1].color.set(0xffffff);         // 책등 (−x)
-  m.material[5].map=null; m.material[5].color.set(back);            // 뒤표지
-  m.material.forEach(x=>x.needsUpdate=true);
+  const t=cache.get(i), v=vol(i);
+  u.face.map=t.c; u.sp.map=t.s;
+  u.backM.color.set(v.dark?0x0b0a09:0xe4e3de); u.edge.color.set(v.dark?0x141312:0xdedcd6);
+  u.face.needsUpdate=u.sp.needsUpdate=true;
 }
 
 /* ── 스크롤: 값은 바로 쓰지 않고 한 박자 늦게 따라간다 ── */
