@@ -9,6 +9,7 @@ const REAL = [
 ];
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
 const VB = new URLSearchParams(location.search).get('v')!=='a';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
+const p2n = n => String(n).padStart(2,'0');
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
 const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', line:'준비 중입니다.', blank:true };
 const roman = n => { const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s=''; for(const [v,r] of m) while(n>=v){s+=r;n-=v;} return s; };
@@ -160,7 +161,7 @@ function words(i){
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
   $('t-title').textContent=v.title||'준비 중'; titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
-  act.innerHTML=v.play?`<a href="${v.play}">플레이</a><a class="sub" href="${v.read}" target="_blank" rel="noopener">원작 읽기</a>`:(v.blank?'':'<em>준비 중</em>');
+  act.innerHTML=v.play?`<a href="${v.play}" data-ev="play-vol${p2n(i+1)}">플레이</a><a class="sub" href="${v.read}" data-ev="read-vol${p2n(i+1)}" target="_blank" rel="noopener">원작 읽기</a>`:(v.blank?'':'<em>준비 중</em>');
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
   if(VB) vwords(i);
   [...info.querySelectorAll('.ln>span')].forEach((e,k)=>e.style.transitionDelay=(k*55)+'ms');
@@ -171,6 +172,9 @@ function text(i){
   clearTimeout(sw); sw=setTimeout(()=>{ words(i); requestAnimationFrame(()=>{ info.classList.add('on'); act.style.opacity=1; }); },260);
 }
 act.style.transition='opacity .5s';
+/* 클릭 수 재기 (GoatCounter, 쿠키 없음) */
+function track(name){ try{ window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:name,title:name,event:true}); }catch(e){} }
+act.addEventListener('click',e=>{ const a=e.target.closest('a[data-ev]'); if(a) track(a.dataset.ev); });
 
 /* ── 진행 막대: 전집에서 지금 어디쯤인지 ── */
 const rail=$('rail'), knob=$('knob'), lab=$('lab'); let labI=-1;
@@ -186,7 +190,7 @@ function hit(e){ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
   const h=ray.intersectObjects(books.filter(b=>b.visible),true)[0]; return h?h.object.parent.userData.i:-1; }
 const goTo=i=>scrollTo({top:heroH+Math.min(TOTAL-1,Math.max(0,i))*STEP(),behavior:'smooth'});
 canvas.addEventListener('click',e=>{ if(scrollY<heroH*.9) return; const i=hit(e); if(i<0) return;
-  if(i===Math.round(cur)&&vol(i).play) location.href=vol(i).play; else goTo(i); });
+  if(i===Math.round(cur)&&vol(i).play){ track('play-vol'+p2n(i+1)+'-cover'); location.href=vol(i).play; } else goTo(i); });
 canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; canvas.style.cursor=scrollY>=heroH*.9&&hit(e)>=0?'pointer':''; });
 addEventListener('keydown',e=>{ if(scrollY<heroH*.9) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
   if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round((scrollY-heroH)/STEP())+d); });
