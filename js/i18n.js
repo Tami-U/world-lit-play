@@ -8,9 +8,9 @@
   if (q.get('lang')) { try { localStorage.setItem('wlp-lang', lang); } catch (e) {} }
 
   const T = {
-    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', mins: '10분',  read: '원작 읽기', soon: '준비 중', ending: '엔딩', pubLab: '출판사 · 학교', ask: '협업 문의', top: '맨 위로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '찾는 책이 없습니다', findPh: '제목, 저자' },
-    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', mins: '10 min',  read: 'Read the book', soon: 'Coming soon', ending: 'Ending', pubLab: 'PUBLISHERS · SCHOOLS', ask: 'Contact', top: 'Back to top', copied: 'Email address copied', copyFail: 'Email: ', find: 'Search', close: 'Close', none: 'No match', findPh: 'Title, author' },
-    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', mins: '10分',  read: '原作を読む', soon: '準備中', ending: 'エンディング', pubLab: '出版社・学校', ask: 'お問い合わせ', top: 'トップへ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: '見つかりません', findPh: '題名、著者' },
+    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', mins: '게임 · 10분',  read: '원작 읽기', soon: '준비 중', ending: '엔딩', pubLab: '출판사 · 학교', ask: '협업 문의', top: '맨 위로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '찾는 책이 없습니다', findPh: '제목, 저자' },
+    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', mins: 'Game · 10 min',  read: 'Read the book', soon: 'Coming soon', ending: 'Ending', pubLab: 'PUBLISHERS · SCHOOLS', ask: 'Contact', top: 'Back to top', copied: 'Email address copied', copyFail: 'Email: ', find: 'Search', close: 'Close', none: 'No match', findPh: 'Title, author' },
+    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', mins: 'ゲーム・10分',  read: '原作を読む', soon: '準備中', ending: 'エンディング', pubLab: '出版社・学校', ask: 'お問い合わせ', top: 'トップへ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: '見つかりません', findPh: '題名、著者' },
   }[lang];
 
   const GAME = 'https://tami-u.github.io/MET_Metamorphosis_web/';
@@ -30,7 +30,7 @@
   const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
-  const VC = q.get('v') === 'c'; if (VC) root.classList.add('vc'); if (VC) root.classList.add('b' + (/^(a|b|c|a1|a2)$/.test(q.get('btn') || '') ? q.get('btn') : 'a'));   // 정리 시안
+  const VC = q.get('v') !== 'b' && q.get('v') !== 'a'; if (VC) root.classList.add('vc'); if (VC) root.classList.add('b' + (/^(a|b|c|a1|a2|p|t)$/.test(q.get('btn') || '') ? q.get('btn') : 'p'));   // 정리 시안
   let font = '"Noto Serif KR"';
   if (lang === 'ja') {
     const l = document.createElement('link'); l.rel = 'stylesheet';
@@ -67,6 +67,6 @@
     plain.addEventListener('click', e => { const a = e.target.closest('a[data-ev]'); if (a) gc(a.dataset.ev); }); }
   /* 정리 시안: 첫 화면에서 바로 누르는 플레이 버튼 */
   if (VC && vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
-    a.innerHTML = '<span>' + { ko: vols[0].title + ' ' + T.play, en: T.play + ' ' + vols[0].title, ja: vols[0].title + 'を' + T.play }[lang] + '</span><i>' + T.mins + '</i>';
+    a.innerHTML = '<b></b><span>' + { ko: vols[0].title + ' ' + T.play, en: T.play + ' ' + vols[0].title, ja: vols[0].title + 'を' + T.play }[lang] + '</span><i>' + T.mins + '</i>';
     a.addEventListener('click', () => gc('hub-play-vol01-hero')); if (b) b.after(a); }
 })();
