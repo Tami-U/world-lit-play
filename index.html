@@ -166,6 +166,28 @@ html,body{touch-action:pan-y pinch-zoom}
  .shelfline{margin-top:150px}}
 @media(min-width:900px) and (max-height:780px){.shelfline{margin-top:112px}}
 @media(max-width:899px){.l-en .h1{font-size:21px}.l-ja .h1{font-size:23px;letter-spacing:0}}
+/* 세이타로 결: 정보는 물건 바로 아래 두 줄, 흩어진 조각은 뺀다 */
+.vb .info{display:grid;grid-template-columns:1fr auto;align-items:baseline;text-align:left}
+.vb .info .vol{grid-column:2;grid-row:1}
+.vb .info .row:nth-of-type(1){grid-column:1;grid-row:1;font-size:12px;line-height:20px;letter-spacing:.02em;color:var(--ink)}
+.vb .info .row:nth-of-type(1) .ln:last-child{text-align:left}
+.vb .info .row:nth-of-type(1){min-width:0;white-space:nowrap;overflow:hidden}
+.vb .info .title{white-space:nowrap}
+.vb .info .vol{white-space:nowrap;padding-left:8px}
+.vb .info .row:nth-of-type(2),.vb .info .row:nth-of-type(3){display:none}
+.vb .info .title{grid-column:1/3;grid-row:2;font-size:17px;font-weight:300;line-height:28px;letter-spacing:.01em;margin:2px 0 0}
+@media(min-width:900px){
+ .vb .vlist{display:none}
+ .vb .vcorner{left:auto;gap:28px;justify-content:flex-end}
+ .vb .vcorner span:first-child{display:none}
+ .vb .act{bottom:64px}
+}
+@media(max-width:899px){.vb .act{bottom:124px}}
+@media(max-width:899px){.vb .info .vol{display:none}}
+/* 비교용 (?s=13): 작은 글자를 13px 검정으로 */
+.s13 .lang,.s13 .ask,.s13 .vlist,.s13 .vlist b,.s13 .vol,.s13 .vol i,.s13 .act,.s13 .publab,.s13 .flow,.s13 .pubask,.s13 .totop,.s13 .info .row:nth-of-type(1){font-size:13px!important;letter-spacing:.02em!important;color:var(--ink)!important}
+.s13 .lang a,.s13 .act a.sub,.s13 .vlist li{color:var(--ink)}
+.s13 .vlist li:not(.now){color:var(--sub)}
 </style>
 </head>
 <body>

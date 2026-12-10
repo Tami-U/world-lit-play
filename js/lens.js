@@ -90,7 +90,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
   intro.addEventListener('pointerleave', () => { if (dragging) return; hovering = false; tx = 0; ty = 0; });
   lens.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; dragging = true; lens.setPointerCapture(e.pointerId); lens.classList.add('held'); e.preventDefault(); });
   lens.addEventListener('pointermove', e => { if (dragging) follow(e); });
-  const drop = () => { dragging = false; lens.classList.remove('held'); };
+  const drop = () => { dragging = false; lens.classList.remove('held'); tx = 0; ty = 0; };   // 손을 떼면 제자리(첫 제목 위)로 천천히 돌아온다
   lens.addEventListener('pointerup', drop); lens.addEventListener('pointercancel', drop);
   const loop = () => {
     const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;

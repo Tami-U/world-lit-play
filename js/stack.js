@@ -5,6 +5,7 @@ const L = window.WLP, T = L.T, F = L.font, EN = L.lang==='en';
 const REAL = L.vols;
 const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
 const VB = new URLSearchParams(location.search).get('v')!=='a';   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
+if(new URLSearchParams(location.search).get('s')==='13') document.documentElement.classList.add('s13');
 const p2n = n => String(n).padStart(2,'0');
 const BANDS = ['#8a8f86','#9a8f7d','#7f8791','#93857f','#878a7a','#8d8793'];
 const vol = i => REAL[i] || { title:'', author:'', year:'', orig:'', blank:true };
@@ -132,16 +133,21 @@ function size(){
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
-  const top=VB?(wide?64:122):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?104:196):(wide?120:112));
+  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:258):(wide?120:112));
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
-    far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect; }
+    far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect;
+    capPending=true; }
   fit=Math.min(VB&&!wide?1.3:1,Math.max(.45,(bot-top)/hL*Hv/(BH*1.22*1.1)));
   stageY=(.5-((top+bot)/2)/hL)*Hv;
   // 첫 화면에서는 책이 바닥에 윗부분만 내밀고 있다가, 내리면 제자리로 올라온다
+  if(VB&&capPending){ capPending=false;                          // 저자·제목은 책 바로 아래, 책 왼쪽 끝에 맞춘다
+    const s=1.22*fit, hw=BW*s/2/Hv*hL*.95, hh=BH*s/2/Hv*hL, mx=w/2+cx/Hv*hL, my=(.5-stageY/Hv)*hL;
+    info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(hw*2)+'px'; info.style.top=Math.round(my+hh+(wide?30:22))+'px'; info.style.right='auto';
+    const at=Math.round(my+hh+(wide?30:22))+(wide?78:70); Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
   peekD=stageY+.5*BH*1.22*fit-(.5-(h-(wide?120:(h<700?52:92)))/hL)*Hv;
 }
-let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0;
+let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false;
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches) return; size(); });
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:'smooth'}); },200); },{passive:true});
 
@@ -226,6 +232,7 @@ function vwords(i){
   for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||T.soon}</span><i>${v.author||''}</i></li>`; }
   vlist.innerHTML=h;
   $('t-vol').innerHTML=p2(i+1)+'<i>/ '+p2(TOTAL)+'</i>';
+  const v=vol(i); $('t-author').textContent=v.blank?'':v.author+', '+v.year;
 }
 let last=performance.now();
 function frame(now){
