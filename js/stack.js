@@ -179,7 +179,7 @@ function words(i){
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
   $('t-title').textContent=v.title||T.soon; titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
-  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>');
+  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>');
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
   if(VB) vwords(i);
   [...info.querySelectorAll('.ln>span')].forEach((e,k)=>e.style.transitionDelay=(k*55)+'ms');
@@ -305,5 +305,5 @@ function frame(now){
   [house,lettering]=await Promise.all([img('img/house.jpg'),img('img/titleV_light.png')]);
   await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
   try{ const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
-  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; size(); });
+  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; size(); });
 })();

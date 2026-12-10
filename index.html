@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1211c">
+<link rel="modulepreload" href="js/stack.min.js?v=1211d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -284,7 +284,26 @@ html.lens-away:not(.l-en) .shelfline span:first-child{transform:scale(2.1)}
 .bc .cta,.bc.vc .act a:not(.sub){background:none!important;color:var(--ink)!important;padding:0 4px!important;line-height:44px!important;font-size:28px!important;font-weight:300;letter-spacing:.08em!important;border:0;position:relative;transform:none!important}
 .bc .cta::after,.bc.vc .act a:not(.sub)::after{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:1px;background:#b3261e;transform:rotate(-24deg) scaleX(1);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .bc .cta:active::after,.bc.vc .act a:not(.sub):active::after{transform:rotate(-24deg) scaleX(.2)}
-.cta i,.act a i{display:none;font-style:normal}
+.cta i,.cta b,.act a b,.act a i{display:none;font-style:normal}
+/* 플레이 버튼 ?btn=p : 스포티파이의 둥근 재생 버튼(누구나 아는 모양, 엄지 크기, 눌리면 들어갔다 튀어나옴). 글자와 자리는 세이타로처럼 여백으로만. */
+.bp .cta,.bp.vc .act a{background:none!important;border:0!important;padding:0!important;color:var(--ink)!important;text-decoration:none;letter-spacing:.02em!important;transform:none!important;line-height:1!important;font-size:13px!important;-webkit-tap-highlight-color:transparent}
+.bp .cta,.bp.vc .act a:not(.sub){display:flex!important;align-items:center;gap:14px}
+.bp.vc .act{align-items:center;gap:0!important}
+.bp .cta b,.bp.vc .act a b{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:var(--ink);transition:transform .32s cubic-bezier(.3,1.7,.5,1)}
+.bp .cta b::before,.bp.vc .act a b::before{content:"";width:17px;height:20px;margin-left:5px;background:var(--paper);clip-path:polygon(0 0,100% 50%,0 100%)}
+.bp .cta:hover b,.bp.vc .act a:hover b{transform:scale(1.06)}
+.bp .cta:active b,.bp.vc .act a:active b{transform:scale(.92);transition-duration:.08s}
+.bp.vc .act a:not(.sub) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bp .cta span{font-size:20px;font-weight:300}
+.bp .cta i,.bp.vc .act a i{display:block;font-size:13px}
+.bp.vc .act a.sub{margin-left:auto;font-size:13px!important}
+.bp .cta{display:inline-flex!important}
+/* ?btn=t : 글자만 (세이타로 공홈 메뉴처럼 단어와 여백뿐) */
+.bt .cta,.bt.vc .act a{background:none!important;border:0!important;padding:0!important;color:var(--ink)!important;text-decoration:none;transform:none!important;-webkit-tap-highlight-color:transparent}
+.bt .cta,.bt.vc .act a:not(.sub){font-size:34px!important;font-weight:300;line-height:48px!important;letter-spacing:.02em!important;transition:font-weight .2s}
+.bt .cta:active,.bt.vc .act a:not(.sub):active{font-weight:600;opacity:1}
+.bt.vc .act{align-items:baseline;gap:28px!important}
+.bt.vc .act a.sub{font-size:13px!important}
 /* 플레이 버튼 디벨롭 ?btn=a1 (목록과 같은 줄 문법) | a2 (밑줄이 책 끝까지 가는 화살) */
 .ba1 .cta,.ba1.vc .act a{display:flex!important;justify-content:space-between;align-items:baseline;background:none!important;color:var(--ink)!important;padding:0!important;border:0!important;border-top:1px solid var(--ink)!important;transform:none!important;text-decoration:none;position:relative;letter-spacing:.02em!important;transition:color .35s!important}
 .ba1 .cta,.ba1.vc .act a:not(.sub){font-size:24px!important;font-weight:300;line-height:60px!important;border-top-width:2px!important}
