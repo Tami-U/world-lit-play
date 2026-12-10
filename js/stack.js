@@ -123,6 +123,7 @@ const STEP=()=>innerWidth<900?150:220;
 const run=document.getElementById('run');
 const hero=document.getElementById('hero'), booksUI=document.getElementById('books');
 let cur=0, vel=0, wide=true, idle, heroH=0, lastW=0;
+const brandEl=document.querySelector('.brand');
 const probe=document.createElement('div'); probe.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
 function size(){
   // 폰은 주소창이 접히고 펴질 때마다 창 높이가 바뀐다. 그때마다 다시 재면 책 크기가 튀므로,
@@ -261,7 +262,7 @@ function frame(now){
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
     books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
-    document.documentElement.classList.toggle('shelf',show>.5); vname.style.opacity=show.toFixed(3);
+    document.documentElement.classList.toggle('shelf',show>.5); vname.style.opacity=show.toFixed(3); brandEl.style.transform='translateY('+(-Math.min(scrollY,heroH)).toFixed(1)+'px)';   // 전집명은 첫 화면과 같이 올라간다
   } else R.render(scene,cam);
   requestAnimationFrame(frame);
 }
