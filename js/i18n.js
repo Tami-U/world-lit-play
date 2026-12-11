@@ -31,7 +31,9 @@
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
   root.classList.add('vc', 'bp');
-  if (innerWidth < 900 && innerHeight <= 700) root.classList.add('hs');   // 낮은 폰 화면(인앱 브라우저 등). 처음 한 번만 정한다: 주소창이 접혀도 크기가 안 바뀌게
+  if (innerWidth < 900 && innerHeight <= 700) root.classList.add('hs');
+  /* 인앱 브라우저(카카오톡 등)는 아래 바가 나왔다 들어갈 때마다 창 높이 자체가 바뀐다(vh·svh 도 같이 바뀜). 터치 기기는 처음 잰 높이를 px 로 박아 두고 화면을 그 높이로 짠다. */
+  if (matchMedia('(pointer:coarse)').matches) { root.style.setProperty('--H', innerHeight + 'px'); root.classList.add('fixh'); }   // 낮은 폰 화면(인앱 브라우저 등). 처음 한 번만 정한다: 주소창이 접혀도 크기가 안 바뀌게
   let font = '"Noto Serif KR"';
   if (lang === 'ja') {
     const l = document.createElement('link'); l.rel = 'stylesheet';

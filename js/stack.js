@@ -138,10 +138,11 @@ const hero=document.getElementById('hero'), booksUI=document.getElementById('boo
 let cur=0, vel=0, wide=true, idle, heroH=0, lastW=0;
 const brandEl=document.querySelector('.brand'); if(VB) document.getElementById('hero').appendChild(brandEl);   // 전집명은 첫 화면 안에 둬서 다른 글자와 똑같이 스크롤된다(따로 붙이면 폰에서 떨린다)
 const probe=document.createElement('div'); probe.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
+const FIXH=()=>parseFloat(document.documentElement.style.getPropertyValue('--H'))||0;
 function size(){
   // 폰은 주소창이 접히고 펴질 때마다 창 높이가 바뀐다. 그때마다 다시 재면 책 크기가 튀므로,
   // 캔버스는 가장 큰 높이(lvh)로 고정하고 자리 계산은 가장 작은 높이(svh)로 한 번만 한다.
-  const w=innerWidth, coarse=matchMedia('(pointer:coarse)').matches, h=probe.offsetHeight||innerHeight; lastW=w;
+  const w=innerWidth, coarse=matchMedia('(pointer:coarse)').matches, h=FIXH()||probe.offsetHeight||innerHeight; lastW=w;
   canvas.style.height=''; const hL=coarse?Math.max(canvas.clientHeight||0,innerHeight,Math.min(screen.height||0,1400)):(canvas.clientHeight||innerHeight);
   if(coarse){ canvas.style.height=hL+'px'; if(far) far.style.height=hL+'px'; }
   R.setSize(w,hL,false); cam.aspect=w/hL; wide=w>=900;
@@ -149,7 +150,7 @@ function size(){
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   for(const id of ['info','act']) document.getElementById(id).style.translate='';   // 재는 동안은 제자리
-  const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv;
+  const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv; kick=3;
   const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:(document.documentElement.classList.contains('hs')?208:328)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
@@ -166,10 +167,16 @@ function size(){
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:240)),slB)/hL)*Hv; }
   if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
 }
-let vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
+let kick=3, vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
 function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v={top:vlist.getBoundingClientRect().top-(parseFloat(lateS)||0)}; vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }   // 전환 중에는 목록이 밀려 있으니 그만큼 빼고 잰다
-addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
+addEventListener('resize',()=>{ const H=document.documentElement, fx=FIXH();
+  if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){   // 폭이 그대로면 주소창·아래 바가 움직인 것: 다시 짜지 않는다
+    // 단, 처음 잰 높이보다 조금 더 낮아졌으면(바가 숨은 채로 열렸다가 나온 경우) 한 번만 낮은 쪽으로 맞춘다. 그래야 아래 목록이 바에 안 가린다. 자판이 올라온 것(크게 줄어듦)은 무시.
+    if(fx&&innerHeight<fx-8&&innerHeight>fx*.75&&!H.classList.contains('finding')){ H.style.setProperty('--H',innerHeight+'px'); size(); }
+    vgap(); return; }
+  if(fx) H.style.setProperty('--H',innerHeight+'px');
+  size(); vgap(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
 
@@ -178,7 +185,7 @@ function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.98;
   const x=(VB?cx:(wide?.5:0))+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
-  m.position.set(x+heroX*heroK, stageY-rise+(near*.12+(RM?0:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
+  m.position.set(x+heroX*heroK, stageY-rise+(near*.12+(RM?0:VB?.025*near:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
   const out=VB? 1-(wide? ss(.35,.95,-d) : d>0? ss(1.15,1.7,a) : ss(.35,.95,a)) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
@@ -282,7 +289,7 @@ if(VB){
   vlist=document.createElement('ol'); vlist.className='vlist'; booksUI.appendChild(vlist);
   const c=document.createElement('div'); c.className='vcorner'; c.innerHTML='<span>WORLD LITERATURE PLAY COLLECTION</span><nav class="lang"></nav>'; c.querySelector('.lang').innerHTML=document.querySelector('.hero .lang').innerHTML; const ak=document.createElement('a'); ak.className='ask'; ak.href='#pub'; ak.textContent=T.ask; c.insertBefore(ak,c.querySelector('.lang')); booksUI.appendChild(c);
 }
-let vShown=-1, lateS='';
+let vShown=-1, lateS='', lastSig='', idleN=0;
 function vlistDraw(i){   // 아래 권 목록은 스크롤 위치를 바로 따라간다(책·글자처럼 늦게 따라오지 않는다)
   vShown=i; const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
   for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||T.soon}</span><i>${v.author||''}</i></li>`; }
@@ -293,6 +300,7 @@ function vwords(i){
   $('t-vol').innerHTML=p2(i+1)+'<i>/ '+p2(TOTAL)+'</i>';
   const v=vol(i); $('t-author').textContent=v.blank?'':v.author+', '+v.year;
 }
+for(const ev of ['visibilitychange','pageshow','focus']) addEventListener(ev,()=>{ kick=3; }); document.addEventListener('visibilitychange',()=>{ kick=3; }); canvas.addEventListener('webglcontextrestored',()=>{ kick=3; });   // 탭을 다녀오면 한 번 다시 그린다(쉬는 동안엔 안 그리므로)
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
   if(scrollY>heroH+(TOTAL-1)*STEP()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
@@ -304,7 +312,7 @@ function frame(now){
   info.style.translate=act.style.translate=(heroX*heroK*PPU).toFixed(1)+'px '+(rise*PPU).toFixed(1)+'px';   // 저자·제목·플레이는 책에 붙어서 같이 올라온다(책 위에 먼저 뜨지 않게)
   booksUI.style.opacity='1'; booksUI.style.visibility=pr<.02?'hidden':'visible';
   // 책장은 한 장의 종이: 저자·제목·플레이는 책에 붙어 움직이고, 나머지(세로 전집명·아래 목록·찾기)는 첫 화면 바로 아래에 이어 붙은 것처럼 같이 오르내린다. 페이드 없음, 겹침 없음.
-  { const sy=((1-pr)*innerHeight).toFixed(1); if(sy!==lateS){ lateS=sy; const t='0 '+sy+'px'; for(const e of booksUI.children) if(e!==info&&e!==act) e.style.translate=t; if(vname){ vname.style.translate=t; vname.style.opacity='1'; } } }
+  { const sy=((1-pr)*(FIXH()||innerHeight)).toFixed(1); if(sy!==lateS){ lateS=sy; const t='0 '+sy+'px'; for(const e of booksUI.children) if(e!==info&&e!==act) e.style.translate=t; if(vname){ vname.style.translate=t; vname.style.opacity='1'; } } }
   { const vi=Math.round(target); if(VB&&vlist&&vi!==vShown&&scrollY>=heroH*.5) vlistDraw(vi); }
   const prev=cur;
   if(RM){ cur=Math.round(target); vel=0; }
@@ -323,8 +331,11 @@ function frame(now){
   progress();
   if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
-    f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
-    books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
+    // 걸린 책이 살짝 떠 있는 움직임은 캔버스를 CSS 로 움직여서 낸다(index.html @keyframes bob). 그래서 움직인 게 없으면 다시 그리지 않는다: 쉬는 동안 메인 스레드·GPU 일이 0.
+    const sig=cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, same=sig===lastSig&&kick<=0; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;
+    if(idleN<3){ f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
+      books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
+      canvas.style.setProperty('--bob',(2*.025*fit*PPU).toFixed(2)+'px'); }
     document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
   } else R.render(scene,cam);
   requestAnimationFrame(frame);
