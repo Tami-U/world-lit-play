@@ -65,7 +65,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const ir = intro.getBoundingClientRect(), b = t.getBoundingClientRect(), D = lens.offsetWidth;
     const l = b.left - ir.left + (b.width > D ? 0 : b.width / 2 - D / 2), tp = b.top - ir.top + b.height / 2 - D / 2;
     Object.assign(lens.style, { left: l.toFixed(1) + 'px', top: tp.toFixed(1) + 'px', bottom: 'auto', right: 'auto' }); homeC = [l + D / 2, tp + D / 2]; };
-  const WGAP = 55, WDUR = 420, spots = {}; let pir = [0, 0], pc = null, px2 = null, sub = null, rise = null;
+  const WGAP = 55, WDUR = 420, spots = {}; let pir = [0, 0], pc = null, px2 = null, sub = null, rise = null, base = null;
   const print = () => {
     home();
     const D = lens.offsetWidth, pad = Math.ceil(D * .8), ir = intro.getBoundingClientRect();
@@ -80,7 +80,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
       const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
       /* 시안 ?lens=peek: 목차 제목 자리에는 제목 대신 그 권 원작 첫 문장을 찍는다(문진 안에서만 보인다) */
       const pk = PEEK && el.closest('.shelfline [data-i]');
-      if (pk) { if (pk.__done === c2) continue; pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; sentence(x, v.first, r.left + r.width / 2, r.top + r.height / 2, D / 4.2 * .9); continue; } }
+      if (pk && pk.__done !== c2) { pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; } }
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
@@ -92,6 +92,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
         off += len;
       }
     }
+    base = document.createElement('canvas'); base.width = c2.width; base.height = c2.height; base.getContext('2d').drawImage(c2, 0, 0); overI = null; rise = null;   // 제목만 찍힌 원판: 문진이 떠나면 이걸로 되돌린다
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -113,6 +114,12 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, X, Y, gl.RGBA, gl.UNSIGNED_BYTE, sub); lastKey = '';
     if (t >= end) rise = null;
   };
+  const restore = i => { const sp = spots[i]; if (!sp || !pc || !base) return; const k = T.s, pad = T.pad, R = sp.r + 2;
+    const X = Math.max(0, Math.floor((sp.x + pad - R) * k)), Y = Math.max(0, Math.floor((sp.y + pad - R) * k)), S = Math.ceil(R * 2 * k);
+    px2.save(); px2.setTransform(1, 0, 0, 1, 0, 0); px2.clearRect(X, Y, S, S); px2.drawImage(base, X, Y, S, S, X, Y, S, S); px2.restore();
+    if (!sub) sub = document.createElement('canvas'); sub.width = sub.height = S; sub.getContext('2d').drawImage(pc, X, Y, S, S, 0, 0, S, S);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, X, Y, gl.RGBA, gl.UNSIGNED_BYTE, sub); lastKey = ''; };
   const paperRGB = () => { const m = getComputedStyle(root).getPropertyValue('--paper').trim().match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(h => parseInt(h, 16) / 255) : [.953, .941, .91]; };
   let away = false, awT = 0; let tx = 0, ty = 0, cx = 0, cy = 0, hovering = false, dragging = false, lastKey = '', ps = 1, pt = 1, overI = null;
   const draw = () => {
@@ -146,7 +153,9 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     if (Math.abs(tx - cx) < .02) cx = tx; if (Math.abs(ty - cy) < .02) cy = ty;
     ps += (pt - ps) * .32; if (Math.abs(pt - ps) < .001) ps = pt;
     lens.style.transform = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0)` + (ps !== 1 ? ` scale(${ps.toFixed(4)})` : '');
-    if (PEEK && ready && !reduce) { const o = over(), i = o ? o.dataset.i : null; if (i !== overI) { overI = i; if (i != null && spots[i]) rise = { i, t0: performance.now() }; } riseStep(performance.now()); }
+    if (PEEK && ready) { const now = performance.now(); const still = !dragging && Math.hypot(tx - cx, ty - cy) < 8, o = over(), i = o && still ? o.dataset.i : (o && overI === o.dataset.i ? overI : null);
+      if (i !== overI) { if (overI != null) { restore(overI); rise = null; } overI = i; if (i != null && spots[i]) rise = { i, t0: reduce ? now - 1e6 : now }; }
+      riseStep(now); }
     { const aw = Math.hypot(cx, cy) > lens.offsetWidth * .4; if (aw !== away) { away = aw; root.classList.toggle('lens-away', aw); } }   // 문진이 떠나면 첫 제목도 다른 제목과 같은 크기로
     draw(); requestAnimationFrame(loop);
   };
