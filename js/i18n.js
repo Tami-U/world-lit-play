@@ -8,9 +8,9 @@
   if (q.get('lang')) { try { localStorage.setItem('wlp-lang', lang); } catch (e) {} }
 
   const T = {
-    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', mins: '게임 · 10분',  read: '원작 읽기', soon: '준비 중', ending: '엔딩', pubLab: '출판사', ask: '협업 문의', top: '맨 위로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '찾는 책이 없습니다', findPh: '제목, 저자' },
-    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', mins: 'Game · 10 min',  read: 'Read the book', soon: 'Coming soon', ending: 'Ending', pubLab: 'Publishers', ask: 'Contact', top: 'Back to top', copied: 'Email address copied', copyFail: 'Email: ', find: 'Search', close: 'Close', none: 'No match', findPh: 'Title, author' },
-    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', mins: 'ゲーム・10分',  read: '原作を読む', soon: '準備中', ending: 'エンディング', pubLab: '出版社', ask: 'お問い合わせ', top: 'トップへ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: '見つかりません', findPh: '題名、著者' },
+    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', mins: '게임 · 10분',  read: '원작 읽기', soon: '준비 중', ending: '엔딩', pubLab: '출판사', pubLine1: '가지고 계신 고전을 10분짜리 웹게임으로 만들어 드립니다.', pubLine2: '끝나면 독자는 원작 구매 페이지로 갑니다.', pubCta: '제작 문의하기', ask: '협업 문의', top: '맨 위로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '찾는 책이 없습니다', findPh: '제목, 저자' },
+    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', mins: 'Game · 10 min',  read: 'Read the book', soon: 'Coming soon', ending: 'Ending', pubLab: 'Publishers', pubLine1: 'We turn the classics on your list into ten-minute web games.', pubLine2: 'When the game ends, the reader goes to the page that sells the book.', pubCta: 'Ask about production', ask: 'Contact', top: 'Back to top', copied: 'Email address copied', copyFail: 'Email: ', find: 'Search', close: 'Close', none: 'No match', findPh: 'Title, author' },
+    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', mins: 'ゲーム・10分',  read: '原作を読む', soon: '準備中', ending: 'エンディング', pubLab: '出版社', pubLine1: 'お持ちの古典を、10分のウェブゲームにします。', pubLine2: '終わると、読者は原作の購入ページへ進みます。', pubCta: '制作のお問い合わせ', ask: 'お問い合わせ', top: 'トップへ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: '見つかりません', findPh: '題名、著者' },
   }[lang];
 
   const GAME = 'https://tami-u.github.io/MET_Metamorphosis_web/';
@@ -31,6 +31,7 @@
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
   root.classList.add('vc', 'bp');
+  if (innerWidth < 900 && innerHeight <= 700) root.classList.add('hs');   // 낮은 폰 화면(인앱 브라우저 등). 처음 한 번만 정한다: 주소창이 접혀도 크기가 안 바뀌게
   let font = '"Noto Serif KR"';
   if (lang === 'ja') {
     const l = document.createElement('link'); l.rel = 'stylesheet';
@@ -54,6 +55,7 @@
   /* 메일 주소는 누르면 복사하고 토스트로 알린다 */
   const toast = document.getElementById('toast'), mail = document.getElementById('mail'); let tt;
   const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2200); };
+  { const c = document.getElementById('pubcta'); if (c) c.addEventListener('click', () => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: 'hub-contact-mail', title: 'hub-contact-mail', event: true }); } catch (e) {} }); }
   if (mail) mail.addEventListener('click', () => { const a = mail.textContent;
     const ok = () => say(T.copied), no = () => say(T.copyFail + a);
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a).then(ok, no); else no();
@@ -69,4 +71,18 @@
   if (vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
     a.innerHTML = '<b></b><span>' + { ko: vols[0].title + ' ' + T.play, en: T.play + ' ' + vols[0].title, ja: vols[0].title + 'を' + T.play }[lang] + '</span><i>' + T.mins + '</i>';
     a.addEventListener('click', () => gc('hub-play-vol01-hero')); if (b) b.after(a); }
+
+  /* 첫 화면 등장: 처음 들어온 한 번만. 카피가 단어 단위로 아래에서 올라오고(1초 안), 재생 버튼, 마지막에 문진이 내려앉는다. 흐림 없음 */
+  { let seen = '1'; try { seen = sessionStorage.getItem('wlp-seen'); sessionStorage.setItem('wlp-seen', '1'); } catch (e) {}
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches || q.get('rm') === '1';
+    if (!seen && !still && scrollY < 10 && !root.classList.contains('nogl')) {
+      const els = ['.h1', '.body'].map(s => document.querySelector(s)).filter(Boolean), keep = els.map(e => e.innerHTML);
+      const wrap = s => s.split(/(\s+)/).map(w => /^\s*$/.test(w) ? w : '<span class="w"><span>' + w + '</span></span>').join('');
+      els.forEach(e => { e.innerHTML = e.innerHTML.split(/(<br\s*\/?>)/i).map(p => /^<br/i.test(p) ? p : wrap(p)).join(''); });
+      let k = 0; document.querySelectorAll('.h1 .w>span,.body .w>span').forEach(s => { s.style.transitionDelay = (k++ * 45) + 'ms'; });
+      const d = Math.min(450, k * 45); root.style.setProperty('--ed', d + 'ms'); root.style.setProperty('--el', (d + 350) + 'ms');
+      root.classList.add('enter');
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('enter-go')));
+      setTimeout(() => { els.forEach((e, i) => { e.innerHTML = keep[i]; }); root.classList.remove('enter', 'enter-go'); if (window.__lensReprint) window.__lensReprint(); }, d + 350 + 650);
+    } }
 })();

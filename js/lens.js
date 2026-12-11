@@ -158,4 +158,5 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
   let rt, lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(() => { tx = ty = cx = cy = 0; lens.style.transform = ''; reprint(); }, 200); });
+  window.__lensReprint = () => { tx = ty = cx = cy = 0; lens.style.transform = ''; reprint(); };   // 첫 화면 등장이 끝난 뒤 글자 자리를 다시 잰다
 })();

@@ -132,13 +132,15 @@ const probe=document.createElement('div'); probe.style.cssText='position:fixed;l
 function size(){
   // 폰은 주소창이 접히고 펴질 때마다 창 높이가 바뀐다. 그때마다 다시 재면 책 크기가 튀므로,
   // 캔버스는 가장 큰 높이(lvh)로 고정하고 자리 계산은 가장 작은 높이(svh)로 한 번만 한다.
-  const w=innerWidth, hL=canvas.clientHeight||innerHeight, h=probe.offsetHeight||innerHeight; lastW=w;
+  const w=innerWidth, coarse=matchMedia('(pointer:coarse)').matches, h=probe.offsetHeight||innerHeight; lastW=w;
+  canvas.style.height=''; const hL=coarse?Math.max(canvas.clientHeight||0,innerHeight,Math.min(screen.height||0,1400)):(canvas.clientHeight||innerHeight);
+  if(coarse){ canvas.style.height=hL+'px'; if(far) far.style.height=hL+'px'; }
   R.setSize(w,hL,false); cam.aspect=w/hL; wide=w>=900;
   cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
-  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:258):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
+  const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:(document.documentElement.classList.contains('hs')?208:328)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
     far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect;
@@ -155,13 +157,16 @@ function size(){
   if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
 }
 let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
-addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches) return; size(); });
+// 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
+function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a=act.getBoundingClientRect(), v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
+addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
+if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
 
 const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
-  const gap=wide?1.3:.95, first=wide?2.25:1.8;
+  const gap=wide?1.3:.95, first=wide?2.25:1.98;
   const x=(VB?cx:(wide?.5:0))+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
   m.position.set(x+heroX*heroK, stageY-rise+(near*.12+(RM?0:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
@@ -306,5 +311,5 @@ function frame(now){
   [house,lettering]=await Promise.all([img('img/house.jpg'),img('img/titleV_light.png')]);
   await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
   try{ const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
-  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; size(); });
+  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; size(); });
 })();
