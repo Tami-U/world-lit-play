@@ -80,7 +80,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
       const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
       /* 시안 ?lens=peek: 목차 제목 자리에는 제목 대신 그 권 원작 첫 문장을 찍는다(문진 안에서만 보인다) */
       const pk = PEEK && el.closest('.shelfline [data-i]');
-      if (pk && pk.__done !== c2) { pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; } }
+      if (pk && pk.__done !== c2) { pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: homeC ? homeC[0] : r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; } }
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
@@ -146,7 +146,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
   const over = () => { const r = lens.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; let best, bd = 1e9; titles().forEach(el => { const b = el.getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top - 8 || y > b.bottom + 8) return; const d = Math.hypot(x - (b.left + b.right) / 2, y - (b.top + b.bottom) / 2); if (d < bd) { bd = d; best = el; } }); return best; };
   window.__lensOver = over;
   window.__lensPress = cb => { if (reduce) return cb(); pt = .9; setTimeout(() => { pt = 1; }, 150); setTimeout(cb, 300); };   // 종이를 꾹 눌렀다 놓고 넘어간다
-  const drop = () => { dragging = false; lens.classList.remove('held'); const o = over(); if (!o || o === titles()[0]) { tx = 0; ty = 0; } else { const b = o.getBoundingClientRect(), r = lens.getBoundingClientRect(); tx = cx + (b.left + b.right) / 2 - (r.left + r.width / 2); ty = cy + (b.top + b.bottom) / 2 - (r.top + r.height / 2); } };   // 다른 제목 위에 놓으면 거기 머문다(탭하면 그 권으로). 아니면 제자리로 돌아온다   // 손을 떼면 제자리(첫 제목 위)로 천천히 돌아온다
+  const drop = () => { dragging = false; lens.classList.remove('held'); const o = over(); if (!o || o === titles()[0]) { tx = 0; ty = 0; } else { const b = o.getBoundingClientRect(), r = lens.getBoundingClientRect(); tx = 0; ty = cy + (b.top + b.bottom) / 2 - (r.top + r.height / 2); } };   // 다른 제목 위에 놓으면 거기 머문다(탭하면 그 권으로). 아니면 제자리로 돌아온다   // 손을 떼면 제자리(첫 제목 위)로 천천히 돌아온다
   lens.addEventListener('pointerup', drop); lens.addEventListener('pointercancel', drop);
   const loop = () => {
     const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;

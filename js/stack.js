@@ -158,7 +158,7 @@ function size(){
 }
 let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
-function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a=act.getBoundingClientRect(), v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
+function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
@@ -192,10 +192,10 @@ function words(i){
 }
 function text(i){
   if(i===shown) return; shown=i;
-  info.classList.remove('on'); act.style.opacity=0;
-  clearTimeout(sw); sw=setTimeout(()=>{ words(i); requestAnimationFrame(()=>{ info.classList.add('on'); act.style.opacity=1; }); },260);
+  info.classList.remove('on'); act.classList.remove('on');
+  clearTimeout(sw); sw=setTimeout(()=>{ words(i); requestAnimationFrame(()=>{ info.classList.add('on'); act.classList.add('on'); }); },260);
 }
-act.style.transition='opacity .5s';
+
 /* 클릭 수 재기 (GoatCounter, 쿠키 없음) */
 function track(name){ try{ window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:name,title:name,event:true}); }catch(e){} }
 act.addEventListener('click',e=>{ const a=e.target.closest('a[data-ev]'); if(a) track(a.dataset.ev); });
