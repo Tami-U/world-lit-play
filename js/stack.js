@@ -164,7 +164,7 @@ function size(){
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:240)),slB)/hL)*Hv; }
   if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
 }
-let PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
+let vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
 function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
@@ -290,6 +290,7 @@ function vwords(i){
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(!wide&&(++vgN%12)===0) vgap();   // 폰: 주소창·하단 바가 나오고 들어가는 건 resize 가 안 올 때가 있어서 계속 본다
   const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
   const pr=Math.min(1,scrollY/Math.max(1,heroH)); heroK=1-pr*pr*(3-2*pr); rise=peekD*heroK;
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
@@ -323,5 +324,5 @@ function frame(now){
   [house,lettering]=await Promise.all([img('img/house.webp'),img('img/titleV_light.png')]);
   await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
   try{ await (window.__fontCss||0); const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
-  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; size(); });
+  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; setTimeout(vgap,50); size(); });
 })();
