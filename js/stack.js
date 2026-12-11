@@ -153,7 +153,7 @@ function size(){
     info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(hw*2)+'px'; info.style.top=Math.round(my+hh+24)+'px'; info.style.right='auto';
     const at=Math.round(my+hh+24)+(info.offsetHeight||56)+24; Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',width:Math.round(hw*2)+'px',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
   { const sl=document.querySelector('.shelfline'), slB=sl?sl.getBoundingClientRect().bottom+scrollY+24:0;   // 첫 화면에 걸친 책은 목차 아래로만 (화면이 짧으면 가려진다)
-    peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:92)),slB)/hL)*Hv; }
+    peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:240)),slB)/hL)*Hv; }
   if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
 }
 let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
