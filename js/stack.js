@@ -295,6 +295,7 @@ function vwords(i){
 }
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
+  if(scrollY>heroH+(TOTAL-1)*STEP()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(!wide&&(++vgN%12)===0) vgap();   // 폰: 주소창·하단 바가 나오고 들어가는 건 resize 가 안 올 때가 있어서 계속 본다
   const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
