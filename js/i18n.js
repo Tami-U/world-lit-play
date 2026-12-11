@@ -8,15 +8,19 @@
   if (q.get('lang')) { try { localStorage.setItem('wlp-lang', lang); } catch (e) {} }
 
   const T = {
-    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', mins: '게임 · 10분',  read: '원작 읽기', soon: '출간 예정', ending: '엔딩', pubLab: '출판사', pubLine1: '가지고 계신 고전을 십 분 분량의 게임으로 펴냅니다.', pubLine2: '엔딩은 귀사의 원작 구매 페이지로 이어집니다.', pubCta: '출간 문의하기', ask: '출간 문의', top: '처음으로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '아직 없는 책입니다', findPh: '제목, 저자' },
-    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', mins: 'Game · 10 min',  read: 'Read the book', soon: 'Forthcoming', ending: 'Ending', pubLab: 'Publishers', pubLine1: 'We publish the classics on your list as ten-minute games.', pubLine2: 'The ending leads to your purchase page for the original.', pubCta: 'Publish with us', ask: 'For publishers', top: 'Back to the start', copied: 'Email address copied', copyFail: 'Email: ', find: 'Find', close: 'Close', none: 'Not in the collection yet', findPh: 'Title, author' },
-    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', mins: 'ゲーム・10分',  read: '原作を読む', soon: '近刊', ending: 'エンディング', pubLab: '出版社', pubLine1: 'お持ちの古典を、10分のゲームとして刊行します。', pubLine2: 'エンディングは、貴社の原作購入ページへつながります。', pubCta: '刊行について相談する', ask: '刊行のご相談', top: '最初へ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: 'まだ収録されていません', findPh: '題名、著者' },
+    ko: { series: '세계문학 플레이전집', h1: '아직 안 읽은 그 책.', body: '게임으로 십 분.<br>결말은 책에서.', play: '플레이', mins: '게임 · 10분',  read: '원작 읽기', readFirst: '원작 먼저 읽기', soon: '출간 예정', ending: '엔딩', pubLab: '출판사', pubLine1: '가지고 계신 고전을 십 분 분량의 게임으로 펴냅니다.', pubLine2: '엔딩은 귀사의 원작 구매 페이지로 이어집니다.', pubCta: '출간 문의하기', ask: '출간 문의', top: '처음으로', copied: '메일 주소를 복사했습니다', copyFail: '메일 주소: ', find: '찾기', close: '닫기', none: '아직 없는 책입니다', findPh: '제목, 저자' },
+    en: { series: 'World Literature Play Collection', h1: 'That book you still haven’t read.', body: 'Ten minutes as a game.<br>The ending is in the book.', play: 'Play', mins: 'Game · 10 min',  read: 'Read the book', readFirst: 'Read the book first', soon: 'Forthcoming', ending: 'Ending', pubLab: 'Publishers', pubLine1: 'We publish the classics on your list as ten-minute games.', pubLine2: 'The ending leads to your purchase page for the original.', pubCta: 'Publish with us', ask: 'For publishers', top: 'Back to the start', copied: 'Email address copied', copyFail: 'Email: ', find: 'Find', close: 'Close', none: 'Not in the collection yet', findPh: 'Title, author' },
+    ja: { series: '世界文学プレイ全集', h1: 'まだ読んでいない、あの一冊。', body: 'ゲームで10分。<br>結末は本の中で。', play: 'プレイ', mins: 'ゲーム・10分',  read: '原作を読む', readFirst: '先に原作を読む', soon: '近刊', ending: 'エンディング', pubLab: '出版社', pubLine1: 'お持ちの古典を、10分のゲームとして刊行します。', pubLine2: 'エンディングは、貴社の原作購入ページへつながります。', pubCta: '刊行について相談する', ask: '刊行のご相談', top: '最初へ', copied: 'メールアドレスをコピーしました', copyFail: 'メール: ', find: '探す', close: '閉じる', none: 'まだ収録されていません', findPh: '題名、著者' },
   }[lang];
 
   const GAME = 'https://tami-u.github.io/MET_Metamorphosis_web/';
   /* 원작 읽기: 게임 엔딩과 같은 곳으로. 한국어는 서점 검색, 영어·일본어는 저작권이 끝난 번역 전문. */
   const READ = { ko: 'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent('변신 카프카'),
     en: 'https://www.gutenberg.org/ebooks/5200', ja: 'https://www.aozora.gr.jp/cards/001235/card49866.html' }[lang];
+  /* 출간 예정 권: 게임이 나오기 전에 원작부터 읽을 수 있게. 저작권이 끝난 전문이 확실한 곳만 전문으로, 아니면 서점 검색. (동물농장은 미국에서 아직 저작권이 있어 영어는 서점 검색) */
+  const kyobo = q => 'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent(q), amz = q => 'https://www.amazon.co.jp/s?k=' + encodeURIComponent(q);
+  const READ2 = { ko: kyobo('동물농장 조지 오웰'), en: 'https://bookshop.org/search?keywords=' + encodeURIComponent('Animal Farm George Orwell'), ja: amz('動物農場 オーウェル') }[lang];
+  const READ3 = { ko: kyobo('오디세이아 호메로스'), en: 'https://www.gutenberg.org/ebooks/1727', ja: amz('オデュッセイア ホメロス') }[lang];
   const VA = {
     ko: [['변신', '프란츠 카프카', '1915'], ['동물농장', '조지 오웰', '1945'], ['오디세이아', '호메로스', '기원전 8세기경']],
     en: [['The Metamorphosis', 'Franz Kafka', '1915'], ['Animal Farm', 'George Orwell', '1945'], ['The Odyssey', 'Homer', 'c. 8th century BC']],
@@ -24,8 +28,8 @@
   }, V = VA[lang];
   const base = [
     { orig: 'Die Verwandlung', first: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.', play: GAME, read: READ, dark: true },
-    { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02.webp', dark: true },
-    { orig: 'Odysseia', first: 'Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν.', art: 'img/covers/03.webp', dark: true },
+    { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02.webp', read: READ2, dark: true },
+    { orig: 'Odysseia', first: 'Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν.', art: 'img/covers/03.webp', read: READ3, dark: true },
   ];
   const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
 
@@ -67,7 +71,7 @@
   /* 글자로 된 전집 목록: 검색엔진·화면 낭독기용. WebGL 이 없으면 이 목록이 책장을 대신한다. */
   const plain = document.getElementById('plain');
   if (plain) { plain.innerHTML = '<h2>' + T.series + '</h2><ol>' + vols.map((v, i) => '<li><h3>' + v.title + '</h3><p>' + v.author + ', ' + v.year + ' · ' + v.orig + '</p>' +
-    (v.play ? '<a class="go" href="' + v.play + '" data-ev="hub-play-vol0' + (i + 1) + '-plain">' + T.play + '</a><a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-read-vol0' + (i + 1) + '-plain">' + T.read + '</a>' : '<em>' + T.soon + '</em>') + '</li>').join('') + '</ol>';
+    (v.play ? '<a class="go" href="' + v.play + '" data-ev="hub-play-vol0' + (i + 1) + '-plain">' + T.play + '</a><a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-read-vol0' + (i + 1) + '-plain">' + T.read + '</a>' : '<em>' + T.soon + '</em>' + (v.read ? '<a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-preread-vol0' + (i + 1) + '-plain">' + T.readFirst + '</a>' : '')) + '</li>').join('') + '</ol>';
     plain.addEventListener('click', e => { const a = e.target.closest('a[data-ev]'); if (a) gc(a.dataset.ev); }); }
   /* 정리 시안: 첫 화면에서 바로 누르는 플레이 버튼 */
   if (vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
