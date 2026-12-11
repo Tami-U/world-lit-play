@@ -146,7 +146,8 @@ function size(){
   cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
   heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
-  const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect();
+  for(const id of ['info','act']) document.getElementById(id).style.translate='';   // 재는 동안은 제자리
+  const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv;
   const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:(document.documentElement.classList.contains('hs')?208:328)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
@@ -163,7 +164,7 @@ function size(){
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:240)),slB)/hL)*Hv; }
   if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
 }
-let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
+let PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
 function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
@@ -195,12 +196,15 @@ function words(i){
   act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>');
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
   if(VB) vwords(i);
-  [...info.querySelectorAll('.ln>span')].forEach((e,k)=>e.style.transitionDelay=(k*55)+'ms');
+  [...info.querySelectorAll('.ln>span')].forEach(e=>e.style.setProperty('--d',e.id==='t-title'?'90ms':'0ms'));   // 들어올 때만 위에서부터 차례로: 저자 → 제목 → 플레이
 }
 function text(i){
   if(i===shown) return; shown=i;
-  info.classList.remove('on'); act.classList.remove('on');
-  clearTimeout(sw); sw=setTimeout(()=>{ words(i); requestAnimationFrame(()=>{ info.classList.add('on'); act.classList.add('on'); }); },260);
+  // 나갈 때는 짧게 위로 빠지고(0.2초), 다 빠진 뒤에 글자를 바꿔서, 아래에서 차례로 올라온다. 빠지는 도중에 글자가 바뀌면 튀어 보인다.
+  for(const e of [info,act]){ e.classList.remove('on'); e.classList.add('out'); }
+  clearTimeout(sw); sw=setTimeout(()=>{ for(const e of [info,act]){ e.classList.add('snap'); e.classList.remove('out'); }
+    words(i); void info.offsetWidth; for(const e of [info,act]) e.classList.remove('snap');
+    requestAnimationFrame(()=>{ info.classList.add('on'); act.classList.add('on'); }); },RM?0:215);
 }
 
 /* 클릭 수 재기 (GoatCounter, 쿠키 없음) */
@@ -220,9 +224,9 @@ const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
 function hit(e){ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/(canvas.clientHeight||innerHeight))*2+1); ray.setFromCamera(ptr,cam);
   const h=ray.intersectObjects(books.filter(b=>b.visible),true)[0]; return h?h.object.parent.userData.i:-1; }
 const goTo=i=>scrollTo({top:heroH+Math.min(TOTAL-1,Math.max(0,i))*STEP(),behavior:SM});
-canvas.addEventListener('click',e=>{ if(scrollY<heroH*.9) return; const i=hit(e); if(i<0) return;
+addEventListener('click',e=>{ if(scrollY<heroH*.9||(e.target.closest&&e.target.closest('a,button,input,.fbar,.fveil,.pub,.plain'))) return; const i=hit(e); if(i<0) return;
   if(i===Math.round(cur)&&vol(i).play){ track('hub-play-vol'+p2n(i+1)+'-cover'); location.href=vol(i).play; } else goTo(i); });
-canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; canvas.style.cursor=scrollY>=heroH*.9&&hit(e)>=0?'pointer':''; });
+addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; document.documentElement.style.cursor=scrollY>=heroH*.9&&!(e.target.closest&&e.target.closest('a,button,input,.fbar,.pub'))&&hit(e)>=0?'pointer':''; });
 /* 폰: 좌우로 밀어도 넘어간다 (위아래 스크롤은 그대로). 손가락을 따라오고, 떼면 가까운 권에 선다. */
 { let sx=0, sy=0, s0=0, lock=0, lx=0, lt=0, vx=0;
   addEventListener('touchstart',e=>{ if(e.touches.length!==1||scrollY<heroH*.9||scrollY>heroH+(TOTAL-1)*STEP()+4||e.target.closest('a,button,.fbar,.fveil')){ lock=-1; return; } const t=e.touches[0]; sx=lx=t.clientX; sy=t.clientY; s0=scrollY; lock=0; vx=0; lt=e.timeStamp; },{passive:true});
@@ -289,6 +293,7 @@ function frame(now){
   const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
   const pr=Math.min(1,scrollY/Math.max(1,heroH)); heroK=1-pr*pr*(3-2*pr); rise=peekD*heroK;
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
+  info.style.translate=act.style.translate=(heroX*heroK*PPU).toFixed(1)+'px '+(rise*PPU).toFixed(1)+'px';   // 저자·제목·플레이는 책에 붙어서 같이 올라온다(책 위에 먼저 뜨지 않게)
   booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
   const prev=cur;
   if(RM){ cur=Math.round(target); vel=0; }
