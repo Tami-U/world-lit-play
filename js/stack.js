@@ -152,8 +152,9 @@ function size(){
     const at=Math.round(my+hh+24)+(info.offsetHeight||56)+24; Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',width:Math.round(hw*2)+'px',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
   { const sl=document.querySelector('.shelfline'), slB=sl?sl.getBoundingClientRect().bottom+scrollY+24:0;   // 첫 화면에 걸친 책은 목차 아래로만 (화면이 짧으면 가려진다)
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:92)),slB)/hL)*Hv; }
+  if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
 }
-let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false;
+let fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches) return; size(); });
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
 
@@ -162,11 +163,11 @@ function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.8;
   const x=(VB?cx:(wide?.5:0))+s*(ss(0,1,a)*first+Math.max(0,a-1)*gap)*fit;
-  m.position.set(x, stageY-rise+(near*.12+(RM?0:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
+  m.position.set(x+heroX*heroK, stageY-rise+(near*.12+(RM?0:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
   const out=VB? 1-ss(.35,.95,wide?-d:a) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
-  m.scale.setScalar((.92+near*.3)*Math.max(.001,out)*fit);
+  m.scale.setScalar((.92+near*.3)*Math.max(.001,out)*fit*(1+(wide?.14:0)*heroK));
   m.visible=a<6.6&&out>.01;
 }
 
@@ -274,7 +275,7 @@ let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
   const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
-  const pr=Math.min(1,scrollY/Math.max(1,heroH)); rise=peekD*(1-pr*pr*(3-2*pr));
+  const pr=Math.min(1,scrollY/Math.max(1,heroH)); heroK=1-pr*pr*(3-2*pr); rise=peekD*heroK;
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
   booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
   const prev=cur;
