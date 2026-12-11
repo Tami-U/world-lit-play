@@ -111,10 +111,12 @@ function makeBook(){
   const edge=std({color:0xdedcd6}), face=std({}), backM=std({color:0xe4e3de}), sp=std({});
   const front=new THREE.Mesh(gBoard,[edge,edge,edge,edge,face,edge]); front.position.z=(BD-BT)/2;
   const back=new THREE.Mesh(gBoard,[edge,edge,edge,edge,edge,backM]); back.position.z=-(BD-BT)/2;
-  const block=new THREE.Mesh(gBlock,blockMats); block.position.x=(.03-OH)/2;
+  const bm=blockMats.map(x=>x.clone()); bm[4]=bm[5]=bm[1];
+  const block=new THREE.Mesh(gBlock,bm); block.position.x=(.03-OH)/2;
   const spine=new THREE.Mesh(gSpine,[sp,edge,edge]); spine.position.x=-BW/2+.005; spine.scale.x=.62;   // 둥근 책등
   for(const m of [front,back,block,spine]){ m.castShadow=true; m.receiveShadow=true; g.add(m); }
-  g.userData={i:-1,edge,face,backM,sp}; return g;
+  const all=[edge,face,backM,sp,bm[0],bm[1],bm[2],bm[3]]; for(const x of all) x.userData.base=x.color.clone();
+  g.userData={i:-1,edge,face,backM,sp,all,k:1}; return g;
 }
 const POOL=13, books=[];
 for(let k=0;k<POOL;k++){ const b=makeBook(); scene.add(b); books.push(b); }
@@ -124,8 +126,8 @@ function skin(m,i){
   if(!cache.has(i)) cache.set(i,{c:cover(i),s:spine(i)});
   const t=cache.get(i), v=vol(i);
   u.face.map=t.c; u.sp.map=t.s; u.sp.bumpMap=t.s; u.sp.bumpScale=v.dark?1.2:.35; u.sp.roughness=.97;
-  u.backM.color.set(v.dark?0x0b0a09:0xe4e3de); u.edge.color.set(v.dark?0x141312:0xdedcd6);
-  u.face.needsUpdate=u.sp.needsUpdate=true;
+  u.backM.userData.base.set(v.dark?0x0b0a09:0xe4e3de); u.edge.userData.base.set(v.dark?0x141312:0xdedcd6); u.k=-1;
+  if(!u.skinned){ u.skinned=true; u.face.needsUpdate=u.sp.needsUpdate=true; }   // 셰이더는 그림이 처음 붙을 때만 다시 짠다(넘길 때마다 다시 짜면 느린 폰에서 끊긴다)
 }
 
 /* ── 스크롤: 값은 바로 쓰지 않고 한 박자 늦게 따라간다 ── */
@@ -154,7 +156,7 @@ function size(){
   const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:(document.documentElement.classList.contains('hs')?208:328)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
-    far.width=canvas.width; far.height=canvas.height; cx=wide?0:(52/w)*Hv*cam.aspect;
+    far.width=wide?canvas.width:1; far.height=wide?canvas.height:1; cx=wide?0:(52/w)*Hv*cam.aspect;
     capPending=true; }
   fit=Math.min(VB&&!wide?1.3:1,Math.max(.45,(bot-top)/hL*Hv/(BH*1.22*1.1)));
   stageY=(.5-((top+bot)/2)/hL)*Hv;
@@ -181,6 +183,9 @@ if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
 
 const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
+// 폰: 옆 책은 따로 그려 겹치지 않고, 같은 장면 안에서 종이색 쪽으로 옅게 한다. 캔버스 두 장을 매 프레임 맞추지 않으니 느린 폰에서도 한 프레임 어긋남이 없다.
+const PAPERC=new THREE.Color(0xf1f1ef), DIM=.58;
+function tint(m,k){ const u=m.userData; k=Math.round(k*50)/50; if(u.k===k) return; u.k=k; for(const x of u.all){ x.color.copy(x.userData.base).multiplyScalar(k); x.emissive.copy(PAPERC).multiplyScalar(1-k); } }
 function place(m,d,t){
   const a=Math.abs(d), s=Math.sign(d), near=1-ss(0,1,a);            // near: 걸린 책일수록 1
   const gap=wide?1.3:.95, first=wide?2.25:1.98;
@@ -265,10 +270,14 @@ addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.cl
     if(n){ const num=/^\d+$/.test(n)?+n:0; L.keys.forEach((k,i)=>{ if(norm(k).includes(n)||num===i+1) hits.push(i); }); hits=hits.slice(0,5); }
     sel=Math.min(sel,Math.max(0,hits.length-1));
     fres.innerHTML=!n?'':hits.length?hits.map((i,k)=>'<li role="option" data-i="'+i+'"'+(k===sel?' class="on" aria-selected="true"':'')+'><b>('+String(i+1).padStart(2,'0')+')</b><span>'+mark(REAL[i].title,q)+'</span><u>'+mark(REAL[i].author,q)+'</u></li>').join(''):'<li class="none">'+T.none+'</li>'; };
-  const close=()=>{ H.classList.remove('finding'); fq.blur(); };
+  // 자판이 올라오면 iOS(특히 인앱 브라우저)가 보이는 영역(visualViewport)을 아래로 밀어서, 화면 위쪽에 고정한 입력창이 밖으로 나간다. 열려 있는 동안 입력창을 보이는 영역 위쪽에 붙여 둔다.
+  const fbarEl=document.getElementById('fbar'), vv=window.visualViewport;
+  const pin=()=>{ const on=H.classList.contains('finding')&&vv; fbarEl.style.translate=on?vv.offsetLeft.toFixed(1)+'px '+vv.offsetTop.toFixed(1)+'px':''; };
+  if(vv){ vv.addEventListener('resize',pin); vv.addEventListener('scroll',pin); }
+  const close=()=>{ H.classList.remove('finding'); fq.blur(); pin(); };
   // 찾기가 열려 있는 동안엔 뒤 책장이 넘어가지 않게 스크롤을 잠근다(손가락·휠·스와이프)
   { const lock=e=>{ if(H.classList.contains('finding')) e.preventDefault(); }; addEventListener('touchmove',lock,{passive:false}); addEventListener('wheel',lock,{passive:false}); }
-  const open=()=>{ H.classList.add('finding'); fq.value=''; sel=0; draw(); fq.placeholder=T.findPh; fq.focus(); };
+  const open=()=>{ H.classList.add('finding'); fq.value=''; sel=0; draw(); fq.placeholder=T.findPh; fq.focus({preventScroll:true}); pin(); setTimeout(pin,350); };
   const far2=i=>{ const to=heroH+i*STEP(), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||RM){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
     const t0=performance.now(), id=++jump; const step=t=>{ if(id!==jump) return; const p=Math.min(1,(t-t0)/900), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; scrollTo(0,from+(to-from)*e); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
   const pick=i=>{ close(); track('hub-find-vol'+String(i+1).padStart(2,'0')); far2(i); };
@@ -291,7 +300,7 @@ if(VB){
   vlist=document.createElement('ol'); vlist.className='vlist'; booksUI.appendChild(vlist);
   const c=document.createElement('div'); c.className='vcorner'; c.innerHTML='<span>WORLD LITERATURE PLAY COLLECTION</span><nav class="lang"></nav>'; c.querySelector('.lang').innerHTML=document.querySelector('.hero .lang').innerHTML; const ak=document.createElement('a'); ak.className='ask'; ak.href='#pub'; ak.textContent=T.ask; c.insertBefore(ak,c.querySelector('.lang')); booksUI.appendChild(c);
 }
-let vShown=-1, lateS='', lastSig='', idleN=0;
+let vShown=-1, lateS='', lastSig='', idleN=0, bobS='';
 function vlistDraw(i){   // 아래 권 목록은 스크롤 위치를 바로 따라간다(책·글자처럼 늦게 따라오지 않는다)
   vShown=i; const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
   for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||T.soon}</span><i>${v.author||''}</i></li>`; }
@@ -327,7 +336,7 @@ function frame(now){
   for(let i=c-6;i<=c+6;i++){
     const m=books[((i%POOL)+POOL)%POOL];
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
-    skin(m,i); place(m,i-cur,now/1000); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
+    skin(m,i); place(m,i-cur,now/1000); tint(m,VB&&!wide?1-DIM*ss(.5,.9,Math.abs(i-cur)):1); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
   }
   if(Math.abs(target-cur)<.35&&pr>.02) text(Math.round(target));
   progress();
@@ -335,9 +344,10 @@ function frame(now){
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     // 걸린 책이 살짝 떠 있는 움직임은 캔버스를 CSS 로 움직여서 낸다(index.html @keyframes bob). 그래서 움직인 게 없으면 다시 그리지 않는다: 쉬는 동안 메인 스레드·GPU 일이 0.
     const sig=cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, same=sig===lastSig&&kick<=0; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;
-    if(idleN<3){ f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
+    if(idleN<3&&!wide) R.render(scene,cam);
+    else if(idleN<3){ f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
       books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
-      canvas.style.setProperty('--bob',(2*.025*fit*PPU).toFixed(2)+'px'); }
+      { const bv=(2*.025*fit*PPU).toFixed(1)+'px'; if(bv!==bobS){ bobS=bv; canvas.style.setProperty('--bob',bv); } } }   // 값이 바뀔 때만: 매 프레임 다시 넣으면 WebKit 이 애니메이션을 다시 계산한다
     document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
   } else R.render(scene,cam);
   requestAnimationFrame(frame);
