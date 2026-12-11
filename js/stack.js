@@ -166,7 +166,7 @@ function place(m,d,t){
   m.position.set(x+heroX*heroK, stageY-rise+(near*.12+(RM?0:Math.sin(t*.9+m.userData.i)*.025*near))*fit, (-ss(0,1,a)*.5-Math.max(0,a-1)*(d<0?1.0:.05))*fit);
   m.rotation.y=.34+(d>0? ss(0,1,a)*.62 : -ss(0,1,a)*.86) + vel*.5;  // 넘어갈 때 책이 돈다
   m.rotation.z=-.05-d*.012+vel*.08; m.rotation.x=-.04;
-  const out=VB? 1-ss(.35,.95,wide?-d:a) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
+  const out=VB? 1-(wide? ss(.35,.95,-d) : d>0? ss(1.15,1.7,a) : ss(.35,.95,a)) : wide? 1-ss(1.05,1.7,-d) : 1;                        // 넓은 화면: 지난 책은 글자 자리 전에 사라진다
   m.scale.setScalar((.92+near*.3)*Math.max(.001,out)*fit*(1+(wide?.14:0)*heroK));
   m.visible=a<6.6&&out>.01;
 }
