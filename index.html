@@ -14,10 +14,13 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1211r">
+<link rel="modulepreload" href="js/stack.min.js?v=1211s">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet">
+<link id="gf" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet" media="print">
+<script>/* 폰트 CSS 는 첫 그림을 막지 않게 뒤에서 받는다. 캔버스에 글자를 찍는 코드는 __fontCss 를 기다린다 */
+window.__fontCss=new Promise(function(r){var l=document.getElementById('gf'),ok=function(){l.media='all';r()};l.addEventListener('load',ok);l.addEventListener('error',r);setTimeout(ok,4000)});</script>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--paper:#f1f1ef;--ink:#171716;--sub:#7b7a76;--line:#cfcec9;--m:20px}
 @media(min-width:900px){:root{--m:48px}}
@@ -411,9 +414,9 @@ html.vc .hero>.brand{top:24px;left:var(--m);right:auto;text-align:left}html.vc .
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script src="js/i18n.js?v=1211r"></script>
+<script src="js/i18n.js?v=1211s"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/lens.js?v=1211r"></script>
-<script type="module" src="js/stack.js?v=1211r"></script>
+<script src="js/lens.js?v=1211s"></script>
+<script type="module" src="js/stack.min.js?v=1211s"></script>
 </body>
 </html>

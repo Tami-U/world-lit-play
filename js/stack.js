@@ -13,6 +13,11 @@ const roman = n => { const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C
 
 /* ── 표지·책등 그림 (캔버스) ── */
 const W=512, H=742, SW=72;
+const CLOTH=d=>d?'#1f1e1b':'#d6d5cf';   // 책등은 천(반양장): 앞표지로 조금 넘어오고 그 끝에 홈이 있다
+function weave(g,x,w,h,col){ g.fillStyle=col; g.fillRect(x,0,w,h);
+  for(let y=0;y<h;y+=3){ g.fillStyle='rgba(255,255,255,'+(.035+Math.random()*.05)+')'; g.fillRect(x,y,w,1); g.fillStyle='rgba(0,0,0,'+(.10+Math.random()*.10)+')'; g.fillRect(x,y+2,w,1); }
+  for(let k=0;k<w;k+=3){ g.fillStyle='rgba(0,0,0,'+(.06+Math.random()*.10)+')'; g.fillRect(x+k,0,1,h); }
+  const d=g.getImageData(x,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*14; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,x,0); }
 const img = src => new Promise(r => { const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
 let house, lettering; const arts={};
 function grain(g,w,h,a){ const d=g.getImageData(0,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*a; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,0,0); }
@@ -49,24 +54,26 @@ function cover(i){
     g.font='15px "Cormorant Garamond"'; g.fillText('WORLD LITERATURE PLAY COLLECTION  ·  '+roman(i+1),W/2,H-48);
     grain(g,W,H,10);
   }
-  hinge(g,v.dark);
+  { const J=46;
+    weave(g,0,J,H,CLOTH(v.dark));
+    let gr=g.createLinearGradient(J-2,0,J+22,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.18,'rgba(0,0,0,.75)'); gr.addColorStop(.5,'rgba(0,0,0,.45)'); gr.addColorStop(.72,'rgba(255,255,255,.16)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(J-2,0,24,H);
+    gr=g.createLinearGradient(0,0,J,0); gr.addColorStop(0,'rgba(0,0,0,.35)'); gr.addColorStop(.5,'rgba(255,255,255,.05)'); gr.addColorStop(1,'rgba(0,0,0,.2)'); g.fillStyle=gr; g.fillRect(0,0,J,H);
+    gr=g.createLinearGradient(W-10,0,W,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.12)'); g.fillStyle=gr; g.fillRect(W-10,0,10,H);
+  }
   return tex(c);
-}
-function hinge(g,dark){
-  let gr=g.createLinearGradient(34,0,62,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.45,dark?'rgba(255,255,255,.13)':'rgba(0,0,0,.2)'); gr.addColorStop(.6,dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.35)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(34,0,28,H);
-  gr=g.createLinearGradient(0,0,26,0); gr.addColorStop(0,'rgba(0,0,0,.22)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,26,H);
-  gr=g.createLinearGradient(W-10,0,W,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.12)'); g.fillStyle=gr; g.fillRect(W-10,0,10,H);
 }
 function spine(i){
   const v=vol(i), c=document.createElement('canvas'); c.width=SW; c.height=H; const g=c.getContext('2d');
   g.fillStyle=v.dark?'#0b0a09':'#e4e3de'; g.fillRect(0,0,SW,H);
+  weave(g,0,SW,H,CLOTH(v.dark));
   if(!v.dark){ g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,SW,150); }
   g.fillStyle=v.dark?'#f1f1ef':'#171716';
   if(v.title&&EN){ g.save(); g.translate(SW/2,56); g.rotate(Math.PI/2); g.font='400 30px "Cormorant Garamond"'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(v.title,0,0); g.restore(); }
   else if(v.title){ const n=[...v.title].length; vtext(g,v.title,SW/2,60,n>5?30:36,8,400); }
   g.fillStyle=v.dark?'rgba(241,241,239,.7)':'#f1f1ef'; g.font='italic 22px "Cormorant Garamond"'; g.textAlign='center'; g.fillText(roman(i+1),SW/2,H-60);
-  const gr=g.createLinearGradient(0,0,SW,0); gr.addColorStop(0,'rgba(0,0,0,.28)'); gr.addColorStop(.3,'rgba(0,0,0,0)'); gr.addColorStop(.62,v.dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.3)'); gr.addColorStop(1,'rgba(0,0,0,.2)'); g.fillStyle=gr; g.fillRect(0,0,SW,H);
-  return tex(c);
+  { const gr=g.createLinearGradient(0,0,SW,0); gr.addColorStop(0,'rgba(0,0,0,.6)'); gr.addColorStop(.22,'rgba(0,0,0,.12)'); gr.addColorStop(.52,'rgba(255,255,255,.10)'); gr.addColorStop(.8,'rgba(0,0,0,.18)'); gr.addColorStop(1,'rgba(0,0,0,.62)'); g.fillStyle=gr; g.fillRect(0,0,SW,H);
+    for(const y of [0,H-7]){ const e=g.createLinearGradient(0,y,0,y+7); e.addColorStop(y?0:1,'rgba(0,0,0,0)'); e.addColorStop(y?1:0,'rgba(0,0,0,.45)'); g.fillStyle=e; g.fillRect(0,y,SW,7); }
+    return tex(c); }
 }
 function pages(vertical){
   const c=document.createElement('canvas'); c.width=vertical?64:512; c.height=vertical?512:64; const g=c.getContext('2d');
@@ -103,7 +110,7 @@ function makeBook(){
   const front=new THREE.Mesh(gBoard,[edge,edge,edge,edge,face,edge]); front.position.z=(BD-BT)/2;
   const back=new THREE.Mesh(gBoard,[edge,edge,edge,edge,edge,backM]); back.position.z=-(BD-BT)/2;
   const block=new THREE.Mesh(gBlock,blockMats); block.position.x=(.03-OH)/2;
-  const spine=new THREE.Mesh(gSpine,[sp,edge,edge]); spine.position.x=-BW/2+.005; spine.scale.x=.42;   // 둥근 책등
+  const spine=new THREE.Mesh(gSpine,[sp,edge,edge]); spine.position.x=-BW/2+.005; spine.scale.x=.62;   // 둥근 책등
   for(const m of [front,back,block,spine]){ m.castShadow=true; m.receiveShadow=true; g.add(m); }
   g.userData={i:-1,edge,face,backM,sp}; return g;
 }
@@ -114,7 +121,7 @@ function skin(m,i){
   const u=m.userData; if(u.i===i) return; u.i=i;
   if(!cache.has(i)) cache.set(i,{c:cover(i),s:spine(i)});
   const t=cache.get(i), v=vol(i);
-  u.face.map=t.c; u.sp.map=t.s;
+  u.face.map=t.c; u.sp.map=t.s; u.sp.bumpMap=t.s; u.sp.bumpScale=1.2; u.sp.roughness=.97;
   u.backM.color.set(v.dark?0x0b0a09:0xe4e3de); u.edge.color.set(v.dark?0x141312:0xdedcd6);
   u.face.needsUpdate=u.sp.needsUpdate=true;
 }
@@ -308,8 +315,8 @@ function frame(now){
 }
 
 (async()=>{
-  [house,lettering]=await Promise.all([img('img/house.jpg'),img('img/titleV_light.png')]);
+  [house,lettering]=await Promise.all([img('img/house.webp'),img('img/titleV_light.png')]);
   await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
-  try{ const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
+  try{ await (window.__fontCss||0); const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
   words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; size(); });
 })();
