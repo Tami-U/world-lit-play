@@ -149,6 +149,7 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
   const drop = () => { dragging = false; lens.classList.remove('held'); const o = over(); if (!o || o === titles()[0]) { tx = 0; ty = 0; } else { const b = o.getBoundingClientRect(), r = lens.getBoundingClientRect(); tx = 0; ty = cy + (b.top + b.bottom) / 2 - (r.top + r.height / 2); } };   // 다른 제목 위에 놓으면 거기 머문다(탭하면 그 권으로). 아니면 제자리로 돌아온다   // 손을 떼면 제자리(첫 제목 위)로 천천히 돌아온다
   lens.addEventListener('pointerup', drop); lens.addEventListener('pointercancel', drop);
   const loop = () => {
+    if (scrollY > intro.offsetTop + intro.offsetHeight + 40 && !dragging) { requestAnimationFrame(loop); return; }   // 첫 화면이 화면 밖이면 문진은 그리지 않는다(배터리)
     const k = dragging ? .35 : .11; cx += (tx - cx) * k; cy += (ty - cy) * k;
     if (Math.abs(tx - cx) < .02) cx = tx; if (Math.abs(ty - cy) < .02) cy = ty;
     ps += (pt - ps) * .32; if (Math.abs(pt - ps) < .001) ps = pt;

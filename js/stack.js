@@ -13,11 +13,11 @@ const roman = n => { const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C
 
 /* ── 표지·책등 그림 (캔버스) ── */
 const W=512, H=742, SW=72;
-const CLOTH=d=>d?'#1f1e1b':'#d6d5cf';   // 책등은 천(반양장): 앞표지로 조금 넘어오고 그 끝에 홈이 있다
-function weave(g,x,w,h,col){ g.fillStyle=col; g.fillRect(x,0,w,h);
+const CLOTH=d=>d?'#1f1e1b':'#dcdbd5';   // 책등은 천(반양장): 앞표지로 조금 넘어오고 그 끝에 홈이 있다
+function weave(g,x,w,h,col,k=1){ g.fillStyle=col; g.fillRect(x,0,w,h); g.save(); g.globalAlpha=k;
   for(let y=0;y<h;y+=3){ g.fillStyle='rgba(255,255,255,'+(.035+Math.random()*.05)+')'; g.fillRect(x,y,w,1); g.fillStyle='rgba(0,0,0,'+(.10+Math.random()*.10)+')'; g.fillRect(x,y+2,w,1); }
-  for(let k=0;k<w;k+=3){ g.fillStyle='rgba(0,0,0,'+(.06+Math.random()*.10)+')'; g.fillRect(x+k,0,1,h); }
-  const d=g.getImageData(x,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*14; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,x,0); }
+  for(let q=0;q<w;q+=3){ g.fillStyle='rgba(0,0,0,'+(.06+Math.random()*.10)+')'; g.fillRect(x+q,0,1,h); } g.restore();
+  const d=g.getImageData(x,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*14*(k<1?.6:1); d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,x,0); }
 const img = src => new Promise(r => { const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
 let house, lettering; const arts={};
 function grain(g,w,h,a){ const d=g.getImageData(0,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*a; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,0,0); }
@@ -55,9 +55,11 @@ function cover(i){
     grain(g,W,H,10);
   }
   { const J=46;
-    weave(g,0,J,H,CLOTH(v.dark));
-    let gr=g.createLinearGradient(J-2,0,J+22,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.18,'rgba(0,0,0,.75)'); gr.addColorStop(.5,'rgba(0,0,0,.45)'); gr.addColorStop(.72,'rgba(255,255,255,.16)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(J-2,0,24,H);
-    gr=g.createLinearGradient(0,0,J,0); gr.addColorStop(0,'rgba(0,0,0,.35)'); gr.addColorStop(.5,'rgba(255,255,255,.05)'); gr.addColorStop(1,'rgba(0,0,0,.2)'); g.fillStyle=gr; g.fillRect(0,0,J,H);
+    const D=v.dark, a=D?1:.3;   // 밝은 책은 천 결·홈을 약하게: 진하면 모기장·때처럼 보인다
+    weave(g,0,J,H,CLOTH(D),D?1:.28);
+    if(!D){ g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,J,150); }   // 띠지는 천 위를 감싼다
+    let gr=g.createLinearGradient(J-2,0,J+22,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.18,'rgba(0,0,0,'+.75*a+')'); gr.addColorStop(.5,'rgba(0,0,0,'+.45*a+')'); gr.addColorStop(.72,'rgba(255,255,255,'+(D?.16:.5)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(J-2,0,24,H);
+    gr=g.createLinearGradient(0,0,J,0); gr.addColorStop(0,'rgba(0,0,0,'+.35*a+')'); gr.addColorStop(.5,'rgba(255,255,255,.05)'); gr.addColorStop(1,'rgba(0,0,0,'+.2*a+')'); g.fillStyle=gr; g.fillRect(0,0,J,H);
     gr=g.createLinearGradient(W-10,0,W,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.12)'); g.fillStyle=gr; g.fillRect(W-10,0,10,H);
   }
   return tex(c);
@@ -65,13 +67,13 @@ function cover(i){
 function spine(i){
   const v=vol(i), c=document.createElement('canvas'); c.width=SW; c.height=H; const g=c.getContext('2d');
   g.fillStyle=v.dark?'#0b0a09':'#e4e3de'; g.fillRect(0,0,SW,H);
-  weave(g,0,SW,H,CLOTH(v.dark));
+  weave(g,0,SW,H,CLOTH(v.dark),v.dark?1:.28);
   if(!v.dark){ g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,SW,150); }
   g.fillStyle=v.dark?'#f1f1ef':'#171716';
   if(v.title&&EN){ g.save(); g.translate(SW/2,56); g.rotate(Math.PI/2); g.font='400 30px "Cormorant Garamond"'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(v.title,0,0); g.restore(); }
   else if(v.title){ const n=[...v.title].length; vtext(g,v.title,SW/2,60,n>5?30:36,8,400); }
   g.fillStyle=v.dark?'rgba(241,241,239,.7)':'#f1f1ef'; g.font='italic 22px "Cormorant Garamond"'; g.textAlign='center'; g.fillText(roman(i+1),SW/2,H-60);
-  { const gr=g.createLinearGradient(0,0,SW,0); gr.addColorStop(0,'rgba(0,0,0,.6)'); gr.addColorStop(.22,'rgba(0,0,0,.12)'); gr.addColorStop(.52,'rgba(255,255,255,.10)'); gr.addColorStop(.8,'rgba(0,0,0,.18)'); gr.addColorStop(1,'rgba(0,0,0,.62)'); g.fillStyle=gr; g.fillRect(0,0,SW,H);
+  { const a=v.dark?1:.42, gr=g.createLinearGradient(0,0,SW,0); gr.addColorStop(0,'rgba(0,0,0,'+.6*a+')'); gr.addColorStop(.22,'rgba(0,0,0,'+.12*a+')'); gr.addColorStop(.52,'rgba(255,255,255,.10)'); gr.addColorStop(.8,'rgba(0,0,0,'+.18*a+')'); gr.addColorStop(1,'rgba(0,0,0,'+.62*a+')'); g.fillStyle=gr; g.fillRect(0,0,SW,H);
     for(const y of [0,H-7]){ const e=g.createLinearGradient(0,y,0,y+7); e.addColorStop(y?0:1,'rgba(0,0,0,0)'); e.addColorStop(y?1:0,'rgba(0,0,0,.45)'); g.fillStyle=e; g.fillRect(0,y,SW,7); }
     return tex(c); }
 }
@@ -121,7 +123,7 @@ function skin(m,i){
   const u=m.userData; if(u.i===i) return; u.i=i;
   if(!cache.has(i)) cache.set(i,{c:cover(i),s:spine(i)});
   const t=cache.get(i), v=vol(i);
-  u.face.map=t.c; u.sp.map=t.s; u.sp.bumpMap=t.s; u.sp.bumpScale=1.2; u.sp.roughness=.97;
+  u.face.map=t.c; u.sp.map=t.s; u.sp.bumpMap=t.s; u.sp.bumpScale=v.dark?1.2:.35; u.sp.roughness=.97;
   u.backM.color.set(v.dark?0x0b0a09:0xe4e3de); u.edge.color.set(v.dark?0x141312:0xdedcd6);
   u.face.needsUpdate=u.sp.needsUpdate=true;
 }
@@ -166,7 +168,7 @@ function size(){
 }
 let vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
-function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
+function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v={top:vlist.getBoundingClientRect().top-(parseFloat(lateS)||0)}; vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }   // 전환 중에는 목록이 밀려 있으니 그만큼 빼고 잰다
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
@@ -280,7 +282,7 @@ if(VB){
   vlist=document.createElement('ol'); vlist.className='vlist'; booksUI.appendChild(vlist);
   const c=document.createElement('div'); c.className='vcorner'; c.innerHTML='<span>WORLD LITERATURE PLAY COLLECTION</span><nav class="lang"></nav>'; c.querySelector('.lang').innerHTML=document.querySelector('.hero .lang').innerHTML; const ak=document.createElement('a'); ak.className='ask'; ak.href='#pub'; ak.textContent=T.ask; c.insertBefore(ak,c.querySelector('.lang')); booksUI.appendChild(c);
 }
-let vShown=-1;
+let vShown=-1, lateS='';
 function vlistDraw(i){   // 아래 권 목록은 스크롤 위치를 바로 따라간다(책·글자처럼 늦게 따라오지 않는다)
   vShown=i; const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
   for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||T.soon}</span><i>${v.author||''}</i></li>`; }
@@ -293,13 +295,16 @@ function vwords(i){
 }
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
+  if(scrollY>heroH+(TOTAL-1)*STEP()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(!wide&&(++vgN%12)===0) vgap();   // 폰: 주소창·하단 바가 나오고 들어가는 건 resize 가 안 올 때가 있어서 계속 본다
   const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
   const pr=Math.min(1,scrollY/Math.max(1,heroH)); heroK=1-pr*pr*(3-2*pr); rise=peekD*heroK;
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
   info.style.translate=act.style.translate=(heroX*heroK*PPU).toFixed(1)+'px '+(rise*PPU).toFixed(1)+'px';   // 저자·제목·플레이는 책에 붙어서 같이 올라온다(책 위에 먼저 뜨지 않게)
-  booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
+  booksUI.style.opacity='1'; booksUI.style.visibility=pr<.02?'hidden':'visible';
+  // 책장은 한 장의 종이: 저자·제목·플레이는 책에 붙어 움직이고, 나머지(세로 전집명·아래 목록·찾기)는 첫 화면 바로 아래에 이어 붙은 것처럼 같이 오르내린다. 페이드 없음, 겹침 없음.
+  { const sy=((1-pr)*innerHeight).toFixed(1); if(sy!==lateS){ lateS=sy; const t='0 '+sy+'px'; for(const e of booksUI.children) if(e!==info&&e!==act) e.style.translate=t; if(vname){ vname.style.translate=t; vname.style.opacity='1'; } } }
   { const vi=Math.round(target); if(VB&&vlist&&vi!==vShown&&scrollY>=heroH*.5) vlistDraw(vi); }
   const prev=cur;
   if(RM){ cur=Math.round(target); vel=0; }
@@ -314,13 +319,13 @@ function frame(now){
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
     skin(m,i); place(m,i-cur,now/1000); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
   }
-  if(Math.abs(target-cur)<.35&&show>.6) text(Math.round(target));
+  if(Math.abs(target-cur)<.35&&pr>.02) text(Math.round(target));
   progress();
   if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
     books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
-    document.documentElement.classList.toggle('shelf',show>.5); vname.style.opacity=show.toFixed(3);
+    document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
   } else R.render(scene,cam);
   requestAnimationFrame(frame);
 }
