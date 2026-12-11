@@ -168,7 +168,7 @@ function size(){
 }
 let vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
-function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v=vlist.getBoundingClientRect(); vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }
+function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v={top:vlist.getBoundingClientRect().top-(parseFloat(lateS)||0)}; vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }   // 전환 중에는 목록이 밀려 있으니 그만큼 빼고 잰다
 addEventListener('resize',()=>{ if(innerWidth===lastW&&matchMedia('(pointer:coarse)').matches){ vgap(); return; } size(); vgap(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
 addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
@@ -282,7 +282,7 @@ if(VB){
   vlist=document.createElement('ol'); vlist.className='vlist'; booksUI.appendChild(vlist);
   const c=document.createElement('div'); c.className='vcorner'; c.innerHTML='<span>WORLD LITERATURE PLAY COLLECTION</span><nav class="lang"></nav>'; c.querySelector('.lang').innerHTML=document.querySelector('.hero .lang').innerHTML; const ak=document.createElement('a'); ak.className='ask'; ak.href='#pub'; ak.textContent=T.ask; c.insertBefore(ak,c.querySelector('.lang')); booksUI.appendChild(c);
 }
-let vShown=-1;
+let vShown=-1, lateS='';
 function vlistDraw(i){   // 아래 권 목록은 스크롤 위치를 바로 따라간다(책·글자처럼 늦게 따라오지 않는다)
   vShown=i; const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
   for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||T.soon}</span><i>${v.author||''}</i></li>`; }
@@ -301,7 +301,9 @@ function frame(now){
   const pr=Math.min(1,scrollY/Math.max(1,heroH)); heroK=1-pr*pr*(3-2*pr); rise=peekD*heroK;
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
   info.style.translate=act.style.translate=(heroX*heroK*PPU).toFixed(1)+'px '+(rise*PPU).toFixed(1)+'px';   // 저자·제목·플레이는 책에 붙어서 같이 올라온다(책 위에 먼저 뜨지 않게)
-  booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
+  booksUI.style.opacity='1'; booksUI.style.visibility=pr<.02?'hidden':'visible';
+  // 책장은 한 장의 종이: 저자·제목·플레이는 책에 붙어 움직이고, 나머지(세로 전집명·아래 목록·찾기)는 첫 화면 바로 아래에 이어 붙은 것처럼 같이 오르내린다. 페이드 없음, 겹침 없음.
+  { const sy=((1-pr)*innerHeight).toFixed(1); if(sy!==lateS){ lateS=sy; const t='0 '+sy+'px'; for(const e of booksUI.children) if(e!==info&&e!==act) e.style.translate=t; if(vname){ vname.style.translate=t; vname.style.opacity='1'; } } }
   { const vi=Math.round(target); if(VB&&vlist&&vi!==vShown&&scrollY>=heroH*.5) vlistDraw(vi); }
   const prev=cur;
   if(RM){ cur=Math.round(target); vel=0; }
@@ -316,13 +318,13 @@ function frame(now){
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
     skin(m,i); place(m,i-cur,now/1000); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
   }
-  if(Math.abs(target-cur)<.35&&show>.6) text(Math.round(target));
+  if(Math.abs(target-cur)<.35&&pr>.02) text(Math.round(target));
   progress();
   if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
     books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
-    document.documentElement.classList.toggle('shelf',show>.5); vname.style.opacity=show.toFixed(3);
+    document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
   } else R.render(scene,cam);
   requestAnimationFrame(frame);
 }
