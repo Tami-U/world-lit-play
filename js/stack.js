@@ -280,10 +280,14 @@ if(VB){
   vlist=document.createElement('ol'); vlist.className='vlist'; booksUI.appendChild(vlist);
   const c=document.createElement('div'); c.className='vcorner'; c.innerHTML='<span>WORLD LITERATURE PLAY COLLECTION</span><nav class="lang"></nav>'; c.querySelector('.lang').innerHTML=document.querySelector('.hero .lang').innerHTML; const ak=document.createElement('a'); ak.className='ask'; ak.href='#pub'; ak.textContent=T.ask; c.insertBefore(ak,c.querySelector('.lang')); booksUI.appendChild(c);
 }
-function vwords(i){
-  const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
+let vShown=-1;
+function vlistDraw(i){   // 아래 권 목록은 스크롤 위치를 바로 따라간다(책·글자처럼 늦게 따라오지 않는다)
+  vShown=i; const n=wide?3:1, a=Math.max(0,Math.min(TOTAL-1-2*n,i-n)); let h='';
   for(let k=a;k<=Math.min(TOTAL-1,a+2*n);k++){ const v=vol(k); h+=`<li class="${k===i?'now':''}"><b>${p2(k+1)}</b><span>${v.title||T.soon}</span><i>${v.author||''}</i></li>`; }
   vlist.innerHTML=h;
+}
+function vwords(i){
+  vlistDraw(vShown<0?i:vShown);
   $('t-vol').innerHTML=p2(i+1)+'<i>/ '+p2(TOTAL)+'</i>';
   const v=vol(i); $('t-author').textContent=v.blank?'':v.author+', '+v.year;
 }
@@ -296,6 +300,7 @@ function frame(now){
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
   info.style.translate=act.style.translate=(heroX*heroK*PPU).toFixed(1)+'px '+(rise*PPU).toFixed(1)+'px';   // 저자·제목·플레이는 책에 붙어서 같이 올라온다(책 위에 먼저 뜨지 않게)
   booksUI.style.opacity=show.toFixed(3); booksUI.style.visibility=show<.05?'hidden':'visible';
+  { const vi=Math.round(target); if(VB&&vlist&&vi!==vShown&&scrollY>=heroH*.5) vlistDraw(vi); }
   const prev=cur;
   if(RM){ cur=Math.round(target); vel=0; }
   else{ cur+=(target-cur)*(1-Math.exp(-dt*7.5)); vel+=((cur-prev)-vel)*(1-Math.exp(-dt*10)); }
