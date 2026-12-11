@@ -207,7 +207,7 @@ function words(i){
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
   $('t-title').textContent=v.title||T.soon; titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
-  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>');
+  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>'+(v.read?`<a class="sub pre" href="${v.read}" data-ev="hub-preread-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.readFirst}</span></a>`:''));
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
   if(VB) vwords(i);
   [...info.querySelectorAll('.ln>span')].forEach(e=>e.style.setProperty('--d',e.id==='t-title'?'90ms':'0ms'));   // 들어올 때만 위에서부터 차례로: 저자 → 제목 → 플레이
