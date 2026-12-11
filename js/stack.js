@@ -142,7 +142,7 @@ const FIXH=()=>parseFloat(document.documentElement.style.getPropertyValue('--H')
 function size(){
   // 폰은 주소창이 접히고 펴질 때마다 창 높이가 바뀐다. 그때마다 다시 재면 책 크기가 튀므로,
   // 캔버스는 가장 큰 높이(lvh)로 고정하고 자리 계산은 가장 작은 높이(svh)로 한 번만 한다.
-  const w=innerWidth, coarse=matchMedia('(pointer:coarse)').matches, h=FIXH()||probe.offsetHeight||innerHeight; lastW=w;
+  const w=innerWidth, coarse=matchMedia('(pointer:coarse)').matches, h=Math.min(FIXH()||1e9,probe.offsetHeight||1e9,innerHeight); lastW=w;
   canvas.style.height=''; const hL=coarse?Math.max(canvas.clientHeight||0,innerHeight,Math.min(screen.height||0,1400)):(canvas.clientHeight||innerHeight);
   if(coarse){ canvas.style.height=hL+'px'; if(far) far.style.height=hL+'px'; }
   R.setSize(w,hL,false); cam.aspect=w/hL; wide=w>=900;
@@ -266,6 +266,8 @@ addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.cl
     sel=Math.min(sel,Math.max(0,hits.length-1));
     fres.innerHTML=!n?'':hits.length?hits.map((i,k)=>'<li role="option" data-i="'+i+'"'+(k===sel?' class="on" aria-selected="true"':'')+'><b>('+String(i+1).padStart(2,'0')+')</b><span>'+mark(REAL[i].title,q)+'</span><u>'+mark(REAL[i].author,q)+'</u></li>').join(''):'<li class="none">'+T.none+'</li>'; };
   const close=()=>{ H.classList.remove('finding'); fq.blur(); };
+  // 찾기가 열려 있는 동안엔 뒤 책장이 넘어가지 않게 스크롤을 잠근다(손가락·휠·스와이프)
+  { const lock=e=>{ if(H.classList.contains('finding')) e.preventDefault(); }; addEventListener('touchmove',lock,{passive:false}); addEventListener('wheel',lock,{passive:false}); }
   const open=()=>{ H.classList.add('finding'); fq.value=''; sel=0; draw(); fq.placeholder=T.findPh; fq.focus(); };
   const far2=i=>{ const to=heroH+i*STEP(), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||RM){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
     const t0=performance.now(), id=++jump; const step=t=>{ if(id!==jump) return; const p=Math.min(1,(t-t0)/900), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; scrollTo(0,from+(to-from)*e); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
