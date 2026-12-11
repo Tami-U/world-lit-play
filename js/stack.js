@@ -101,7 +101,16 @@ const wall=new THREE.Mesh(new THREE.PlaneGeometry(80,40),new THREE.ShadowMateria
 const BW=2, BH=2.9, BD=.34, BT=.035, OH=.055;                       // 책 크기, 표지 두께, 표지가 속지보다 나온 만큼
 const edgeV=pages(true), edgeH=pages(false);
 const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.8,metalness:0},o));
-const gBoard=new THREE.BoxGeometry(BW,BH,BT);
+// 표지판: 배 쪽(펼치는 쪽) 두 모서리만 아주 조금 굴린다(양장본 표지판 느낌, 약 1~2mm). 책등 쪽은 책등에 가려서 그대로 둔다.
+// 재질 순서: 0 옆면, 1 앞면(+z), 2 뒷면(-z)
+const gBoard=(()=>{ const r=.03, w=BW/2, h=BH/2, sh=new THREE.Shape();
+  sh.moveTo(-w,-h); sh.lineTo(w-r,-h); sh.absarc(w-r,-h+r,r,-Math.PI/2,0,false); sh.lineTo(w,h-r); sh.absarc(w-r,h-r,r,0,Math.PI/2,false); sh.lineTo(-w,h); sh.closePath();
+  const e=new THREE.ExtrudeGeometry(sh,{depth:BT,bevelEnabled:false,curveSegments:6}).toNonIndexed(); e.translate(0,0,-BT/2);
+  const P=e.attributes.position.array, N=e.attributes.normal.array, B=[[],[],[]];
+  for(let t=0;t<P.length;t+=9){ const nz=N[t+2]+N[t+5]+N[t+8], k=nz>2.9?1:nz<-2.9?2:0; for(let j=0;j<9;j+=3) B[k].push(P[t+j],P[t+j+1],P[t+j+2],N[t+j],N[t+j+1],N[t+j+2]); }
+  const g=new THREE.BufferGeometry(), pos=[], nor=[], uv=[]; let o=0;
+  B.forEach((a,k)=>{ for(let i=0;i<a.length;i+=6){ pos.push(a[i],a[i+1],a[i+2]); nor.push(a[i+3],a[i+4],a[i+5]); uv.push((a[i]+w)/BW,(a[i+1]+h)/BH); } g.addGroup(o,a.length/6,k); o+=a.length/6; });
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); e.dispose(); return g; })();
 const gBlock=new THREE.BoxGeometry(BW-OH-.03,BH-2*OH,BD-2*BT);
 const gSpine=new THREE.CylinderGeometry(BD/2,BD/2,BH,20,1,false,Math.PI,Math.PI);
 const paper=std({color:0xf4f2ea});
@@ -109,8 +118,8 @@ const blockMats=[std({map:edgeV}),paper,std({map:edgeH}),std({map:edgeH}),paper,
 function makeBook(){
   const g=new THREE.Group();
   const edge=std({color:0xdedcd6}), face=std({}), backM=std({color:0xe4e3de}), sp=std({});
-  const front=new THREE.Mesh(gBoard,[edge,edge,edge,edge,face,edge]); front.position.z=(BD-BT)/2;
-  const back=new THREE.Mesh(gBoard,[edge,edge,edge,edge,edge,backM]); back.position.z=-(BD-BT)/2;
+  const front=new THREE.Mesh(gBoard,[edge,face,edge]); front.position.z=(BD-BT)/2;
+  const back=new THREE.Mesh(gBoard,[edge,edge,backM]); back.position.z=-(BD-BT)/2;
   const bm=blockMats.map(x=>x.clone()); bm[4]=bm[5]=bm[1];
   const block=new THREE.Mesh(gBlock,bm); block.position.x=(.03-OH)/2;
   const spine=new THREE.Mesh(gSpine,[sp,edge,edge]); spine.position.x=-BW/2+.005; spine.scale.x=.62;   // 둥근 책등
@@ -343,13 +352,14 @@ function frame(now){
   if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     // 걸린 책이 살짝 떠 있는 움직임은 캔버스를 CSS 로 움직여서 낸다(index.html @keyframes bob). 그래서 움직인 게 없으면 다시 그리지 않는다: 쉬는 동안 메인 스레드·GPU 일이 0.
-    const sig=cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, same=sig===lastSig&&kick<=0; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;
+    const lw=window.__lensWant&&window.__lensGrab; const sig=(lw?window.__lensKey+'|':'')+cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, same=sig===lastSig&&kick<=0; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;   // 문진이 제자리를 떠나 움직이는 동안엔 그리고, 그린 직후 문진이 책을 떠 간다(문진이 멈추면 다시 쉰다)
     if(idleN<3&&!wide) R.render(scene,cam);
     else if(idleN<3){ f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
       books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
       { const bv=(2*.025*fit*PPU).toFixed(1)+'px'; if(bv!==bobS){ bobS=bv; canvas.style.setProperty('--bob',bv); } } }   // 값이 바뀔 때만: 매 프레임 다시 넣으면 WebKit 이 애니메이션을 다시 계산한다
+    if(lw&&idleN<3) window.__lensGrab(canvas,wide?far:null);
     document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
-  } else R.render(scene,cam);
+  } else { R.render(scene,cam); if(window.__lensWant&&window.__lensGrab) window.__lensGrab(canvas,null); }
   requestAnimationFrame(frame);
 }
 
