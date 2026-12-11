@@ -393,6 +393,19 @@ canvas#gl{z-index:1;pointer-events:none}
 .fixh .hero,.fixh .pub{min-height:var(--H)}
 .fixh .ui{bottom:auto;height:var(--H)}
 .fixh.vb .vname{height:var(--H);font-size:calc((var(--H) - 40px)/9.45)}
+/* 디자인 QA(12-11): 회색 글자 대비 4.5:1 이상(#6b6a66 = 4.79). 첫 화면 목차의 흐린 제목은 일부러 흐린 것이라 그대로. */
+:root{--sub:#6b6a66}
+/* 플레이가 먼저, 원작 읽기는 그다음: 장식 없이 크기로만 */
+html.s13.bp.vc .act a i{font-size:20px!important;line-height:28px}
+html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
+/* PC 는 화면이 커서 13px 가 작다: 작은 글자 15px. 폰은 그대로 13px */
+@media(min-width:900px){
+ html.s13 .lang,html.s13 .ask,html.s13 .vol,html.s13 .vol i,html.s13 .publab,html.s13 .flow,html.s13 .pubask,html.s13 .totop,html.s13 .info .row:nth-of-type(1),html.s13 .fbar,html.s13 .vcorner,html.s13 .hero .brand,html.s13 .act em,html.s13 #mail{font-size:15px!important}
+ html.s13.bp .cta i{font-size:15px}
+ html.s13.bp.vc .act a i{font-size:22px!important;line-height:30px}
+ html.s13.bp.vc .act a.sub{font-size:15px!important;line-height:24px}
+ html.vc .hero>.ask{right:calc(var(--m) + 128px)}
+}
 </style>
 </head>
 <body>
