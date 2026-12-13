@@ -157,13 +157,19 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     gl.activeTexture(gl.TEXTURE0); hasBook = true; bkC = [lr.left + D / 2, lr.top + D / 2]; bkG = G; lastKey = ''; bkCv = glc; { const r = glc.getBoundingClientRect(); bkAt = [r.left, r.top]; }
   };
   // 문진은 읽는 자리를 따라간다: 마우스가 있으면 마우스를, 손가락으로는 끌어서 옮긴다
-  const clampTo = (x, y) => { const D = lens.offsetWidth, sl = intro.querySelector('.shelfline'), w = Math.max(intro.clientWidth, sl ? sl.offsetLeft + sl.scrollWidth + D * .25 : 0), h = intro.clientHeight;   // 마지막 제목까지 닿게
+  const clampTo = (x, y) => { const D = lens.offsetWidth, sl = intro.querySelector('.shelfline'), hr = hero.getBoundingClientRect(), ir0 = intro.getBoundingClientRect(), w = Math.max(intro.clientWidth, hr.right - ir0.left, sl ? sl.offsetLeft + sl.scrollWidth + D * .25 : 0), h = Math.max(intro.clientHeight, hr.bottom - ir0.top);   // 마지막 제목까지, 그리고 첫 화면 맨 아래(책 아랫부분)까지 닿게
     const lr = lens.getBoundingClientRect(), ir = intro.getBoundingClientRect();   // 문진의 제자리(옮기기 전)를 화면 좌표로 잰다
     return [Math.min(Math.max(x, -D * .25), w - D * .75) - (lr.left - cx - ir.left), Math.min(Math.max(y, -D * .25), h - D * .6) - (lr.top - cy - ir.top)]; };
   const follow = e => { const h = intro.getBoundingClientRect(), D = lens.offsetWidth; [tx, ty] = clampTo(e.clientX - h.left - D / 2, e.clientY - h.top - D / 2); };
-  intro.addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return; hovering = true; follow(e);
+  // 마우스는 첫 화면 전체에서 따라간다. 예전엔 글 영역(.intro) 안에서만 따라가서, 책 아랫부분처럼 그 밖으로 나가면 문진이 제자리(첫 제목)로 돌아가 버렸다.
+  const hero = intro.closest('.hero') || intro;
+  const leave = () => { if (dragging || !hovering) return; hovering = false; tx = 0; ty = 0; };
+  document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') leave(); });
+  addEventListener('blur', leave);
+  addEventListener('pointermove', e => { if (dragging) return follow(e); if (e.pointerType !== 'mouse' || innerWidth < 900) return;
+    { const hr = hero.getBoundingClientRect(); if (e.clientX < hr.left || e.clientX > hr.right || e.clientY < hr.top || e.clientY > hr.bottom) return leave(); }
+    hovering = true; follow(e);
     if (PEEK) { const o = titles().find(el => { const b = el.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }); if (o) { const b = o.getBoundingClientRect(); tx += (b.left + b.right) / 2 - e.clientX; ty += (b.top + b.bottom) / 2 - e.clientY; } } });   // 제목 위에서는 문진이 제목 한가운데로 붙는다(문장이 다 보이게)
-  intro.addEventListener('pointerleave', e => { if (dragging || e.pointerType !== 'mouse') return; hovering = false; tx = 0; ty = 0; });
   lens.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; dragging = true; lens.setPointerCapture(e.pointerId); lens.classList.add('held'); e.preventDefault(); });
   lens.addEventListener('pointermove', e => { if (dragging) follow(e); });
   const titles = () => [...intro.querySelectorAll('.shelfline [data-i]')];
