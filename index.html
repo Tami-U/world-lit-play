@@ -17,7 +17,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1213a">
+<link rel="modulepreload" href="js/stack.min.js?v=1213b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="gf" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet" media="print">
@@ -410,6 +410,10 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
 .vb .info .vol{display:none!important}
 /* 출간 예정 권: "원작 먼저 읽기"는 원작 읽기와 같은 글자, 출간 예정 줄 아래 */
 .bp.vc .act a.pre{grid-column:1/3;justify-self:start;margin-top:4px!important}
+/* 세로 전집명: 위에 붙지 않게 위아래 가운데(위 20 · 아래 20). 세로쓰기에서 세로 방향 정렬은 justify-content 다 */
+.vb .vname{justify-content:center}
+/* 터치 기기: 아래쪽은 브라우저 바가 덮을 수 있어 아래 여백을 더 둔다(위 12 · 아래 28) */
+.fixh.vb .vname{justify-content:flex-start;padding-top:12px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -456,9 +460,9 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script src="js/i18n.js?v=1213a"></script>
+<script src="js/i18n.js?v=1213b"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/lens.js?v=1213a"></script>
-<script type="module" src="js/stack.min.js?v=1213a"></script>
+<script src="js/lens.js?v=1213b"></script>
+<script type="module" src="js/stack.min.js?v=1213b"></script>
 </body>
 </html>
