@@ -239,7 +239,7 @@ function words(i){
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
   $('t-title').textContent=v.title||T.soon; titleEl.style.removeProperty('font-size'); requestAnimationFrame(()=>{ const sw=$('t-title').offsetWidth, cw=Math.min(titleEl.clientWidth||1e9, innerWidth-titleEl.getBoundingClientRect().left-(wide?48:20)); /* 화면 오른쪽 끝도 넘지 않게 */ if(cw&&sw>cw){ const fs=parseFloat(getComputedStyle(titleEl).fontSize); titleEl.style.setProperty('font-size',Math.max(14,Math.floor(fs*cw/sw*.96))+'px','important'); } });   // 긴 제목은 줄바꿈 대신 한 줄에 맞춰 줄인다(밑 줄과 안 겹치게) titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
-  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>'+(v.read?`<a class="sub pre" href="${v.read}" data-ev="hub-preread-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.readFirst}</span></a>`:''));
+  act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(v.no||i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(v.no||i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>'+(v.read?`<a class="sub pre" href="${v.read}" data-ev="hub-preread-vol${p2n(v.no||i+1)}" target="_blank" rel="noopener"><span>${T.readFirst}</span></a>`:''));
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
   if(VB) vwords(i);
   [...info.querySelectorAll('.ln>span')].forEach(e=>e.style.setProperty('--d',e.id==='t-title'?'90ms':'0ms'));   // 들어올 때만 위에서부터 차례로: 저자 → 제목 → 플레이
@@ -271,7 +271,7 @@ function hit(e){ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/(canvas.clientHeig
   const h=ray.intersectObjects(books.filter(b=>b.visible),true)[0]; return h?h.object.parent.userData.i:-1; }
 const goTo=i=>scrollTo({top:heroH+posOf(i),behavior:SM});
 addEventListener('click',e=>{ if(scrollY<heroH*.9||(e.target.closest&&e.target.closest('a,button,input,.fbar,.fveil,.pub,.plain'))) return; const i=hit(e); if(i<0) return;
-  if(i===Math.round(cur)&&vol(i).play){ track('hub-play-vol'+p2n(i+1)+'-cover'); leave(vol(i).play,i); } else goTo(i); });
+  if(i===Math.round(cur)&&vol(i).play){ track('hub-play-vol'+p2n(vol(i).no||i+1)+'-cover'); leave(vol(i).play,i); } else goTo(i); });
 /* 플레이: 책이 화면을 덮으며 게임으로 넘어간다. 걸린 책의 화면 자리에서 검은 판이 게임 화면 크기로 커지고 종이는 어두워진다.
    1권 한글 표지는 '변신' 글자가 게임 타이틀 자리로 옮겨 가며 흐려져, 게임 로딩(같은 자리에서 글자가 차오름)으로 그대로 이어진다. */
 const corner=new THREE.Vector3();

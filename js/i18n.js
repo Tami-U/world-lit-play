@@ -143,7 +143,7 @@
   }, V = VA[lang];
   const base = [
     { orig: 'Die Verwandlung', first: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.', play: GAME, read: READ, dark: true },
-    { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02_' + lang + '.webp', lettered: true, read: READ2, dark: true },   // lettered: 제목·저자를 그림 안에 직접 그린 표지라 코드 제목을 얹지 않는다
+    { orig: 'Animal Farm', noUS: true, first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02_' + lang + '.webp', lettered: true, read: READ2, dark: true },   // lettered: 제목·저자를 그림 안에 직접 그린 표지라 코드 제목을 얹지 않는다
     { orig: 'Ὀδύσσεια', first: 'Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν.', art: 'img/covers/03.webp', read: READ3, dark: true },
     { orig: 'The Cask of Amontillado', read: RD('아몬틸라도의 술통 에드거 앨런 포', 'The Cask of Amontillado Edgar Allan Poe', 'アモンティリャードの酒樽 エドガー・アラン・ポー', 0, 1063), art: 'img/covers/04.webp', dark: true },   // amontillado
     { orig: 'The Great Gatsby', read: RD('위대한 개츠비 F. 스콧 피츠제럴드', 'The Great Gatsby F. Scott Fitzgerald', 'グレート・ギャツビー F・スコット・フィッツジェラルド', 0, 64317), art: 'img/covers/05.webp', dark: true },   // gatsby
@@ -184,7 +184,18 @@
     { orig: 'Der Process', read: RD('소송 프란츠 카프카', 'The Trial Franz Kafka', '審判 フランツ・カフカ') },   // trial
   ];
   // 표지가 아직 없는 권은 책장에서 뺀다(데이터는 남겨 두고, 표지 경로 art 가 생기면 자동으로 들어옴)
-  const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b)).filter(v => v.art || v.play);
+  const all = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2], no: i + 1, bi: i }, b)).filter(v => v.art || v.play);
+  let vols = all;
+  /* 나라: 미국 접속이면 noUS 권(동물농장, 미국은 아직 저작권 보호)을 모든 목록에서 원래 없던 책처럼 뺀다. GitHub Pages 라 서버에서 못 막아 브라우저에서 본다(VPN 은 못 막음).
+     1차 Cloudflare trace(loc=XX), 실패하면 geojs. 둘 다 실패하면 숨김. 성공한 결과만 이 탭 동안 sessionStorage 에 둔다(같은 github.io 라 게임 페이지와 같이 씀).
+     시험용: ?geo=US / ?geo=KR / ?geo=fail (캐시에 안 남김) */
+  const GEOK = 'wlp-geo', geoQ = (q.get('geo') || '').toUpperCase();
+  const geoKnown = (() => { if (geoQ) return geoQ === 'FAIL' ? '' : geoQ; try { const c = sessionStorage.getItem(GEOK); if (c) return c; } catch (e) {} return null; })();
+  const getT = (u, ms) => new Promise((ok, no) => { const ac = window.AbortController ? new AbortController() : null, t = setTimeout(() => { ac && ac.abort(); no(); }, ms);
+    fetch(u, { cache: 'no-store', credentials: 'omit', signal: ac && ac.signal }).then(r => r.ok ? r.text() : Promise.reject()).then(x => { clearTimeout(t); ok(x); }, e => { clearTimeout(t); no(e); }); });
+  const geoLookup = () => getT('https://1.1.1.1/cdn-cgi/trace', 1500).then(x => { const m = /^loc=([A-Z]{2})$/m.exec(x); if (!m) throw 0; return m[1]; })
+    .catch(() => getT('https://get.geojs.io/v1/ip/country', 1500).then(x => { x = x.trim().toUpperCase(); if (!/^[A-Z]{2}$/.test(x)) throw 0; return x; }))
+    .catch(() => '');
 
   /* 저자 줄 표기 규칙: 한국어·영어 = "저자, 연도 · 원제", 일본어 = 「著者　1915年　原題」(전각 공백, 숫자만인 연도엔 年). 현지 제목이 원제와 같으면 원제는 뺀다 */
   const yr = y => lang === 'ja' && /^\d+$/.test(y) ? y + '年' : y;
@@ -202,17 +213,13 @@
     font = '"Noto Serif JP"'; root.style.fontFamily = '"Noto Serif JP","Noto Serif KR",serif';
   }
   /* 찾기용: 권마다 세 언어 제목·저자와 원제를 한 줄로 */
-  const keys = base.map((b, i) => ['ko', 'en', 'ja'].map(l => VA[l][i][0] + ' ' + VA[l][i][1]).join(' ') + ' ' + b.orig);
-  window.WLP = { lang, T, vols, font, keys, line };
+  const keyOf = v => ['ko', 'en', 'ja'].map(l => VA[l][v.bi][0] + ' ' + VA[l][v.bi][1]).join(' ') + ' ' + v.orig;
+  const WLP = window.WLP = { lang, T, vols, font, keys: vols.map(keyOf), line };
 
   document.title = T.series;
   const set = (sel, html) => { const e = document.querySelector(sel); if (e) e.innerHTML = html; };
   set('.h1', T.h1); set('.body', T.body);
   { const f = document.getElementById('fq'); if (f) f.setAttribute('aria-label', T.find); }
-  /* 첫 화면 목차: 가장 최근 세 권. 누르면 책장이 그 권으로 넘어간다 (stack.js) */
-  const toc = vols.map((v, i) => [v, i]).slice(0, 3);
-  set('.shelfline', toc.map(([v, i], k) => '<span role="link" tabindex="0" data-i="' + i + '">' + (k === 0 && lang === 'en' ? v.title.replace(' ', '<br>') : v.title) + '</span>').join(''));
-  const sl = document.querySelector('.shelfline'); if (sl) sl.removeAttribute('aria-hidden');
   set('.brand', lang === 'en' ? T.series : T.series + '<small>PLAYABLE CLASSICS</small>');
   const sw = ['ko', 'en', 'ja'].map(l => `<a href="?lang=${l}"${l === lang ? ' class="on" aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
   document.querySelectorAll('[data-t]').forEach(n => n.textContent = T[n.dataset.t] || '');
@@ -228,14 +235,38 @@
   /* 출간 문의는 따로 둔 화면으로 (언어 유지) */
   addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.ask'); if (!a) return; e.preventDefault(); location.href = 'publishers.html?lang=' + lang; });
   const gc = n => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} };
-  /* 글자로 된 전집 목록: 검색엔진·화면 낭독기용. WebGL 이 없으면 이 목록이 책장을 대신한다. */
-  const plain = document.getElementById('plain');
-  if (plain) { plain.setAttribute('aria-label', T.listLab); plain.innerHTML = '<h2>' + T.series + '</h2><p class="noglnote">' + T.nogl + '</p><ol>' + vols.map((v, i) => '<li><h3>' + v.title + '</h3><p>' + line(v, 1) + '</p>' +
-    (v.play ? '<a class="go" href="' + v.play + '" data-ev="hub-play-vol0' + (i + 1) + '-plain">' + T.play + '</a><a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-read-vol0' + (i + 1) + '-plain">' + T.read + '</a>' : '<em>' + T.soon + '</em>' + (v.read ? '<a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-preread-vol0' + (i + 1) + '-plain">' + T.readFirst + '</a>' : '')) + '</li>').join('') + '</ol>';
-    plain.addEventListener('click', e => { const a = e.target.closest('a[data-ev]'); if (a) gc(a.dataset.ev); }); }
+  /* 목록이 들어가는 곳(목차·글자 목록·책장·찾기)은 나라가 정해진 뒤에 만든다 */
+  const p2 = n => String(n).padStart(2, '0');
+  function build(code) {
+    const hide = code === 'US' || !code; root.classList.add('geo-wait');
+    vols = hide ? all.filter(v => !v.noUS) : all; WLP.vols = vols; WLP.keys = vols.map(keyOf); WLP.geo = code || 'unknown';
+    /* 첫 화면 목차: 가장 최근 세 권. 누르면 책장이 그 권으로 넘어간다 (stack.js) */
+    const toc = vols.map((v, i) => [v, i]).slice(0, 3);
+    set('.shelfline', toc.map(([v, i], k) => '<span role="link" tabindex="0" data-i="' + i + '">' + (k === 0 && lang === 'en' ? v.title.replace(' ', '<br>') : v.title) + '</span>').join(''));
+    const sl = document.querySelector('.shelfline'); if (sl) sl.removeAttribute('aria-hidden');
+    /* 글자로 된 전집 목록: 검색엔진·화면 낭독기용. WebGL 이 없으면 이 목록이 책장을 대신한다. */
+    const plain = document.getElementById('plain');
+    if (plain) { plain.setAttribute('aria-label', T.listLab); plain.innerHTML = '<h2>' + T.series + '</h2><p class="noglnote">' + T.nogl + '</p><ol>' + vols.map((v, i) => '<li><h3>' + v.title + '</h3><p>' + line(v, 1) + '</p>' +
+      (v.play ? '<a class="go" href="' + v.play + '" data-ev="hub-play-vol' + p2(v.no) + '-plain">' + T.play + '</a><a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-read-vol' + p2(v.no) + '-plain">' + T.read + '</a>' : '<em>' + T.soon + '</em>' + (v.read ? '<a href="' + v.read + '" target="_blank" rel="noopener" data-ev="hub-preread-vol' + p2(v.no) + '-plain">' + T.readFirst + '</a>' : '')) + '</li>').join('') + '</ol>';
+ }
+    return fontsOk().then(trimToc);
+  }
+  /* 목차는 한 줄에 들어가는 제목만 남긴다(긴 제목이 줄바꿈되거나 책 자리까지 가면 뺀다). 글꼴이 들어온 뒤에 재고, 그동안은 비워 둔다 */
+  const fontsOk = () => Promise.race([(window.__fontCss || Promise.resolve()).then(() => document.fonts && document.fonts.ready), new Promise(r => setTimeout(r, 1500))]);
+  const textRight = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; };   // 블록 글자는 상자가 아니라 글자 끝으로 잰다
+  function trimToc() {
+    const sl = document.querySelector('.shelfline');
+    if (sl) { const lim = innerWidth >= 900 ? innerWidth * .5 : innerWidth - 12;
+      [...sl.children].forEach((e, k) => { if (!k) return; const lh = parseFloat(getComputedStyle(e).lineHeight) || e.offsetHeight;
+        if ((getComputedStyle(e).display === 'block' && e.offsetHeight > lh * 1.5) || textRight(e) > lim) e.remove(); }); }
+    root.classList.remove('geo-wait'); if (window.__lensReprint) window.__lensReprint();
+  }
+  { const pl = document.getElementById('plain'); if (pl) pl.addEventListener('click', e => { const a = e.target.closest('a[data-ev]'); if (a) gc(a.dataset.ev); }); }
+  if (geoKnown !== null) WLP.ready = build(geoKnown);
+  else { root.classList.add('geo-wait'); WLP.ready = geoLookup().then(c => { if (c) { try { sessionStorage.setItem(GEOK, c); } catch (e) {} } return build(c); }); }
   /* 정리 시안: 첫 화면에서 바로 누르는 플레이 버튼 */
-  if (vols[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = vols[0].play;
-    a.innerHTML = '<b></b><span>' + { ko: vols[0].title + ' ' + T.play, en: T.play + ' ' + vols[0].title, ja: '『' + vols[0].title + '』を' + T.play }[lang] + '</span><i>' + T.mins + '</i>';
+  if (all[0].play) { const b = document.querySelector('.body'), a = document.createElement('a'); a.className = 'cta'; a.href = all[0].play;
+    a.innerHTML = '<b></b><span>' + { ko: all[0].title + ' ' + T.play, en: T.play + ' ' + all[0].title, ja: '『' + all[0].title + '』を' + T.play }[lang] + '</span><i>' + T.mins + '</i>';
     a.addEventListener('click', () => gc('hub-play-vol01-hero')); if (b) b.after(a); }
 
   /* 첫 화면 등장: 처음 들어온 한 번만. 카피가 단어 단위로 아래에서 올라오고(1초 안), 재생 버튼, 마지막에 문진이 내려앉는다. 흐림 없음 */
