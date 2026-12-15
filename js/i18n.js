@@ -143,21 +143,21 @@
     { orig: 'Die Verwandlung', first: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.', play: GAME, read: READ, dark: true },
     { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02.webp', read: READ2, dark: true },
     { orig: 'Odysseia', first: 'Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν.', art: 'img/covers/03.webp', read: READ3, dark: true },
-    { orig: 'The Cask of Amontillado', read: RD('아몬틸라도의 술통 에드거 앨런 포', 'The Cask of Amontillado Edgar Allan Poe', 'アモンティリャードの酒樽 エドガー・アラン・ポー') },   // amontillado
-    { orig: 'The Great Gatsby', read: RD('위대한 개츠비 F. 스콧 피츠제럴드', 'The Great Gatsby F. Scott Fitzgerald', 'グレート・ギャツビー F・スコット・フィッツジェラルド') },   // gatsby
-    { orig: "Le Fantôme de l'Opéra", read: RD('오페라의 유령 가스통 르루', 'The Phantom of the Opera Gaston Leroux', 'オペラ座の怪人 ガストン・ルルー') },   // phantom
-    { orig: 'Frankenstein; or, The Modern Prometheus', read: RD('프랑켄슈타인 메리 셸리', 'Frankenstein Mary Shelley', 'フランケンシュタイン メアリー・シェリー') },   // frankenstein
-    { orig: 'Salomé', read: RD('살로메 오스카 와일드', 'Salomé Oscar Wilde', 'サロメ オスカー・ワイルド') },   // salome
-    { orig: 'Dracula', read: RD('드라큘라 브램 스토커', 'Dracula Bram Stoker', 'ドラキュラ ブラム・ストーカー') },   // dracula
-    { orig: 'Strange Case of Dr Jekyll and Mr Hyde', read: RD('지킬 박사와 하이드 씨 로버트 루이스 스티븐슨', 'Dr Jekyll and Mr Hyde Robert Louis Stevenson', 'ジキル博士とハイド氏 ロバート・ルイス・スティーヴンソン') },   // jekyll
-    { orig: 'Pride and Prejudice', read: RD('오만과 편견 제인 오스틴', 'Pride and Prejudice Jane Austen', '高慢と偏見 ジェイン・オースティン') },   // pride
-    { orig: 'Анна Каренина', read: RD('안나 카레니나 레프 톨스토이', 'Anna Karenina Leo Tolstoy', 'アンナ・カレーニナ レフ・トルストイ') },   // anna
-    { orig: "Alice's Adventures in Wonderland", read: RD('이상한 나라의 앨리스 루이스 캐럴', 'Alice in Wonderland Lewis Carroll', '不思議の国のアリス ルイス・キャロル') },   // alice
-    { orig: 'A Study in Scarlet', read: RD('주홍색 연구 아서 코넌 도일', 'A Study in Scarlet Arthur Conan Doyle', '緋色の研究 アーサー・コナン・ドイル') },   // sherlock
-    { orig: 'Notre-Dame de Paris', read: RD('노트르담의 꼽추 빅토르 위고', 'The Hunchback of Notre-Dame Victor Hugo', 'ノートルダム・ド・パリ ヴィクトル・ユゴー') },   // notredame
-    { orig: 'Les Misérables', read: RD('레 미제라블 빅토르 위고', 'Les Misérables Victor Hugo', 'レ・ミゼラブル ヴィクトル・ユゴー') },   // miserables
-    { orig: 'The Wonderful Wizard of Oz', read: RD('오즈의 마법사 L. 프랭크 바움', 'The Wonderful Wizard of Oz L. Frank Baum', 'オズの魔法使い L・フランク・ボーム') },   // oz
-    { orig: 'Oidipous Tyrannos', read: RD('오이디푸스 왕 소포클레스', 'Oedipus Rex Sophocles', 'オイディプス王 ソポクレス') },   // oedipus
+    { orig: 'The Cask of Amontillado', read: RD('아몬틸라도의 술통 에드거 앨런 포', 'The Cask of Amontillado Edgar Allan Poe', 'アモンティリャードの酒樽 エドガー・アラン・ポー'), art: 'img/covers/04.webp', dark: true },   // amontillado
+    { orig: 'The Great Gatsby', read: RD('위대한 개츠비 F. 스콧 피츠제럴드', 'The Great Gatsby F. Scott Fitzgerald', 'グレート・ギャツビー F・スコット・フィッツジェラルド'), art: 'img/covers/05.webp', dark: true },   // gatsby
+    { orig: "Le Fantôme de l'Opéra", read: RD('오페라의 유령 가스통 르루', 'The Phantom of the Opera Gaston Leroux', 'オペラ座の怪人 ガストン・ルルー'), art: 'img/covers/06.webp', dark: true },   // phantom
+    { orig: 'Frankenstein; or, The Modern Prometheus', read: RD('프랑켄슈타인 메리 셸리', 'Frankenstein Mary Shelley', 'フランケンシュタイン メアリー・シェリー'), art: 'img/covers/07.webp', dark: true },   // frankenstein
+    { orig: 'Salomé', read: RD('살로메 오스카 와일드', 'Salomé Oscar Wilde', 'サロメ オスカー・ワイルド'), art: 'img/covers/08.webp', dark: true },   // salome
+    { orig: 'Dracula', read: RD('드라큘라 브램 스토커', 'Dracula Bram Stoker', 'ドラキュラ ブラム・ストーカー'), art: 'img/covers/09.webp', dark: true },   // dracula
+    { orig: 'Strange Case of Dr Jekyll and Mr Hyde', read: RD('지킬 박사와 하이드 씨 로버트 루이스 스티븐슨', 'Dr Jekyll and Mr Hyde Robert Louis Stevenson', 'ジキル博士とハイド氏 ロバート・ルイス・スティーヴンソン'), art: 'img/covers/10.webp', dark: true },   // jekyll
+    { orig: 'Pride and Prejudice', read: RD('오만과 편견 제인 오스틴', 'Pride and Prejudice Jane Austen', '高慢と偏見 ジェイン・オースティン'), art: 'img/covers/11.webp', dark: true },   // pride
+    { orig: 'Анна Каренина', read: RD('안나 카레니나 레프 톨스토이', 'Anna Karenina Leo Tolstoy', 'アンナ・カレーニナ レフ・トルストイ'), art: 'img/covers/12.webp', dark: true },   // anna
+    { orig: "Alice's Adventures in Wonderland", read: RD('이상한 나라의 앨리스 루이스 캐럴', 'Alice in Wonderland Lewis Carroll', '不思議の国のアリス ルイス・キャロル'), art: 'img/covers/13.webp', dark: true },   // alice
+    { orig: 'A Study in Scarlet', read: RD('주홍색 연구 아서 코넌 도일', 'A Study in Scarlet Arthur Conan Doyle', '緋色の研究 アーサー・コナン・ドイル'), art: 'img/covers/14.webp', dark: true },   // sherlock
+    { orig: 'Notre-Dame de Paris', read: RD('노트르담의 꼽추 빅토르 위고', 'The Hunchback of Notre-Dame Victor Hugo', 'ノートルダム・ド・パリ ヴィクトル・ユゴー'), art: 'img/covers/15.webp', dark: true },   // notredame
+    { orig: 'Les Misérables', read: RD('레 미제라블 빅토르 위고', 'Les Misérables Victor Hugo', 'レ・ミゼラブル ヴィクトル・ユゴー'), art: 'img/covers/16.webp', dark: true },   // miserables
+    { orig: 'The Wonderful Wizard of Oz', read: RD('오즈의 마법사 L. 프랭크 바움', 'The Wonderful Wizard of Oz L. Frank Baum', 'オズの魔法使い L・フランク・ボーム'), art: 'img/covers/17.webp', dark: true },   // oz
+    { orig: 'Oidipous Tyrannos', read: RD('오이디푸스 왕 소포클레스', 'Oedipus Rex Sophocles', 'オイディプス王 ソポクレス'), art: 'img/covers/18.webp', dark: true },   // oedipus
     { orig: 'Le Comte de Monte-Cristo', read: RD('몬테크리스토 백작 알렉상드르 뒤마', 'The Count of Monte Cristo Alexandre Dumas', 'モンテ・クリスト伯 アレクサンドル・デュマ') },   // montecristo
     { orig: 'Inferno', read: RD('신곡: 지옥편 단테 알리기에리', 'Inferno Dante Alighieri', '神曲 地獄篇 ダンテ・アリギエーリ') },   // inferno
     { orig: '날개', read: RD('날개 이상', 'Wings Yi Sang', '翼 李箱', 1) },   // nalgae
@@ -202,7 +202,7 @@
   const set = (sel, html) => { const e = document.querySelector(sel); if (e) e.innerHTML = html; };
   set('.h1', T.h1); set('.body', T.body);
   /* 첫 화면 목차: 가장 최근 세 권. 누르면 책장이 그 권으로 넘어간다 (stack.js) */
-  const toc = vols.map((v, i) => [v, i]).slice(-3);
+  const toc = vols.map((v, i) => [v, i]).slice(0, 3);
   set('.shelfline', toc.map(([v, i], k) => '<span role="link" tabindex="0" data-i="' + i + '">' + (k === 0 && lang === 'en' ? v.title.replace(' ', '<br>') : v.title) + '</span>').join(''));
   const sl = document.querySelector('.shelfline'); if (sl) sl.removeAttribute('aria-hidden');
   set('.brand', lang === 'en' ? T.series : T.series + '<small>WORLD LITERATURE PLAY COLLECTION</small>');

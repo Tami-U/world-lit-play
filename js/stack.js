@@ -21,7 +21,17 @@ function weave(g,x,w,h,col,k=1){ g.fillStyle=col; g.fillRect(x,0,w,h); g.save();
 const img = src => new Promise(r => { const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
 let house, lettering; const arts={};
 function grain(g,w,h,a){ const d=g.getImageData(0,0,w,h); for(let i=0;i<d.data.length;i+=4){ const n=(Math.random()-.5)*a; d.data[i]+=n; d.data[i+1]+=n; d.data[i+2]+=n; } g.putImageData(d,0,0); }
-function vtext(g,t,x,y,size,gap,wt=200){ g.font=wt+' '+size+'px '+F; g.textAlign='center'; g.textBaseline='top'; [...t].forEach((c,k)=>g.fillText(c,x,y+k*(size+gap))); }
+function vtext(g,t,x,y,size,gap,wt=200){ g.font=wt+' '+size+'px '+F; g.textAlign='center'; g.textBaseline='top'; let yy=y; for(const c of t){ if(c===' '){ yy+=(size+gap)*.5; continue; } g.fillText(c,x,yy); yy+=size+gap; } }
+function vcols(t){ const a=[...t]; if(a.length<=7) return [t];
+  const w=t.split(' '); let best=null;
+  if(w.length>1) for(let k=1;k<w.length;k++){ const l=w.slice(0,k).join(' '), r=w.slice(k).join(' '), m=Math.max([...l].length,[...r].length); if(!best||m<best.m) best={m,c:[l,r]}; }
+  if(!best||best.m>7){ const h=a.length/2; let cut=Math.ceil(h), drop=0, bd=99;
+    a.forEach((c,k)=>{ if(k<2||k>a.length-3||Math.abs(k-h)>2.5) return; if(c==='・'&&Math.abs(k-h)<bd){ bd=Math.abs(k-h); cut=k; drop=1; } if(c==='の'&&Math.abs(k+1-h)<bd){ bd=Math.abs(k+1-h); cut=k+1; drop=0; } });
+    if(!drop) while(cut<a.length-1&&'ャュョッァィゥェォー、'.includes(a[cut])) cut++;
+    best={c:[a.slice(0,cut).join(''),a.slice(cut+drop).join('')]}; }
+  return best.c; }
+function vtitle(g,t,xr,y){ const cs=vcols(t), m=Math.max(...cs.map(c=>[...c].length)), size=cs.length>1?(m>5?38:42):(m>5?42:m>4?50:58), gap=m>4?8:10;
+  cs.forEach((c,k)=>vtext(g,c.trim(),xr-k*(size+18),y,size,gap,300)); }
 function htext(g,t,x,y,size,al){ g.font='400 '+size+'px "Cormorant Garamond"'; g.textAlign=al; g.textBaseline='top'; t.split(' ').forEach((w,k)=>g.fillText(w,x,y+k*size*1.08)); }
 function cover(i){
   const v=vol(i), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
@@ -33,7 +43,7 @@ function cover(i){
       gr=g.createLinearGradient(0,H-130,0,H); gr.addColorStop(0,'rgba(11,10,9,0)'); gr.addColorStop(1,'rgba(11,10,9,.85)'); g.fillStyle=gr; g.fillRect(0,H-130,W,130); }
     else if(house){ const s=W/house.width; g.drawImage(house,0,H-house.height*s*0.62,W,house.height*s);
       const gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,'#0b0a09'); gr.addColorStop(.55,'rgba(11,10,9,.9)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.5); }
-    if(art){ g.fillStyle='#f1f1ef'; if(EN) htext(g,v.title,W-44,56,44,'right'); else { const n=[...v.title].length; vtext(g,v.title,W-92,54,n>5?42:n>4?50:58,n>4?8:10,300); } }
+    if(art){ g.fillStyle='#f1f1ef'; if(EN) htext(g,v.title,W-44,56,v.title.split(' ').length>4?34:44,'right'); else vtitle(g,v.title,W-92,54); }
     else if(EN){ g.fillStyle='#f1f1ef'; htext(g,v.title,W/2,96,50,'center'); }
     else if(L.lang==='ja'){ g.fillStyle='#f1f1ef'; vtext(g,v.title,W/2,70,110,10); }
     else if(lettering){ const lh=300, lw=lettering.width*lh/lettering.height; g.drawImage(lettering,(W-lw)/2,54,lw,lh); }
@@ -47,7 +57,8 @@ function cover(i){
     if(art){ const s=Math.max(W/art.width,(H-150)/art.height), w=art.width*s, h=art.height*s; g.save(); g.beginPath(); g.rect(0,0,W,H-150); g.clip(); g.drawImage(art,(W-w)/2,(H-150-h)/2,w,h);
       const gr=g.createLinearGradient(0,0,0,H*.6); gr.addColorStop(0,'rgba(11,10,9,.78)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.6); g.restore(); }
     g.fillStyle=art?'#f1f1ef':'#171716';
-    if(v.title){ const n=[...v.title].length, size=n>4?78:96; vtext(g,v.title,W/2,84,size,12); }
+    if(v.title&&EN){ g.textAlign='center'; htext(g,v.title,W/2,96,v.title.split(' ').length>3?44:56,'center'); }
+    else if(v.title){ const cs=vcols(v.title); if(cs.length>1){ const m=Math.max(...cs.map(c=>[...c].length)), size=m>5?58:66; cs.forEach((c,k)=>vtext(g,c.trim(),W/2+(size+20)/2-k*(size+20),84,size,10)); } else { const n=[...v.title].length, size=n>5?66:n>4?78:96; vtext(g,v.title,W/2,84,size,12); } }
     else { g.font='italic 60px "Cormorant Garamond"'; g.textAlign='center'; g.fillStyle='rgba(23,23,22,.45)'; g.fillText(roman(i+1),W/2,250); }
     g.fillStyle='#f1f1ef'; g.textAlign='center';
     g.font='22px '+F; g.fillText(v.author||T.soon,W/2,H-86);
@@ -71,7 +82,7 @@ function spine(i){
   if(!v.dark){ g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,SW,150); }
   g.fillStyle=v.dark?'#f1f1ef':'#171716';
   if(v.title&&EN){ g.save(); g.translate(SW/2,56); g.rotate(Math.PI/2); g.font='400 30px "Cormorant Garamond"'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(v.title,0,0); g.restore(); }
-  else if(v.title){ const n=[...v.title].length; vtext(g,v.title,SW/2,60,n>5?30:36,8,400); }
+  else if(v.title){ const n=[...v.title].length; vtext(g,v.title,SW/2,60,n>9?24:n>5?30:36,n>9?5:8,400); }
   g.fillStyle=v.dark?'rgba(241,241,239,.7)':'#f1f1ef'; g.font='italic 22px "Cormorant Garamond"'; g.textAlign='center'; g.fillText(roman(i+1),SW/2,H-60);
   { const a=v.dark?1:.42, gr=g.createLinearGradient(0,0,SW,0); gr.addColorStop(0,'rgba(0,0,0,'+.6*a+')'); gr.addColorStop(.22,'rgba(0,0,0,'+.12*a+')'); gr.addColorStop(.52,'rgba(255,255,255,.10)'); gr.addColorStop(.8,'rgba(0,0,0,'+.18*a+')'); gr.addColorStop(1,'rgba(0,0,0,'+.62*a+')'); g.fillStyle=gr; g.fillRect(0,0,SW,H);
     for(const y of [0,H-7]){ const e=g.createLinearGradient(0,y,0,y+7); e.addColorStop(y?0:1,'rgba(0,0,0,0)'); e.addColorStop(y?1:0,'rgba(0,0,0,.45)'); g.fillStyle=e; g.fillRect(0,y,SW,7); }
@@ -177,7 +188,7 @@ function size(){
   // 첫 화면에서는 책이 바닥에 윗부분만 내밀고 있다가, 내리면 제자리로 올라온다
   if(VB&&capPending){ capPending=false;                          // 저자·제목은 책 바로 아래, 책 왼쪽 끝에 맞춘다
     const s=1.22*fit, hw=BW*s/2/Hv*hL*.95, hh=BH*s/2/Hv*hL, mx=w/2+cx/Hv*hL, my=(.5-stageY/Hv)*hL;
-    info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(hw*2)+'px'; info.style.top=Math.round(my+hh+24)+'px'; info.style.right='auto';
+    info.style.left=Math.round(mx-hw)+'px'; info.style.width=Math.round(Math.max(hw*2,Math.min(300,innerWidth-(mx-hw)-16)))+'px'; info.style.top=Math.round(my+hh+24)+'px'; info.style.right='auto';
     const at=Math.round(my+hh+24)+(info.offsetHeight||56)+24; Object.assign(act.style,{left:Math.round(mx-hw)+'px',right:'auto',width:Math.round(hw*2)+'px',top:at+'px',bottom:'auto',justifyContent:'flex-start'}); }
   { const sl=document.querySelector('.shelfline'), slB=sl?sl.getBoundingClientRect().bottom+scrollY+24:0;   // 첫 화면에 걸친 책은 목차 아래로만 (화면이 짧으면 가려진다)
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:240)),slB)/hL)*Hv; }
@@ -219,7 +230,7 @@ let shown=-1, sw;
 function words(i){
   const v=vol(i);
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
-  $('t-title').textContent=v.title||T.soon; titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
+  $('t-title').textContent=v.title||T.soon; titleEl.style.removeProperty('font-size'); requestAnimationFrame(()=>{ const cw=titleEl.clientWidth, sw=titleEl.scrollWidth; if(cw&&sw>cw){ const fs=parseFloat(getComputedStyle(titleEl).fontSize); titleEl.style.setProperty('font-size',Math.max(14,Math.floor(fs*cw/sw*.96))+'px','important'); } });   // 긴 제목은 줄바꿈 대신 한 줄에 맞춰 줄인다(밑 줄과 안 겹치게) titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
   act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>'+(v.read?`<a class="sub pre" href="${v.read}" data-ev="hub-preread-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.readFirst}</span></a>`:''));
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
@@ -402,7 +413,8 @@ function frame(now){
 
 (async()=>{
   [house,lettering]=await Promise.all([img('img/house.webp'),img('img/titleV_light.png')]);
-  await Promise.all(REAL.filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
+  await Promise.all(REAL.slice(0,4).filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
+  REAL.forEach((v,i)=>{ if(v.art&&!arts[v.art]) img(v.art).then(a=>{ arts[v.art]=a; cache.delete(i); for(const b of books) if(b.userData.i===i){ b.userData.i=-1; skin(b,i); } }); });
   try{ await (window.__fontCss||0); const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
-  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; setTimeout(vgap,50); size(); });
+  words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; window.__cover=cover; window.__goTo=i=>scrollTo({top:heroH+posOf(i)}); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; setTimeout(vgap,50); size(); });
 })();
