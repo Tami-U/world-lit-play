@@ -143,7 +143,7 @@
   }, V = VA[lang];
   const base = [
     { orig: 'Die Verwandlung', first: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.', play: GAME, read: READ, dark: true },
-    { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02.webp', read: READ2, dark: true },
+    { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02_' + lang + '.webp', lettered: true, read: READ2, dark: true },   // lettered: 제목·저자를 그림 안에 직접 그린 표지라 코드 제목을 얹지 않는다
     { orig: 'Ὀδύσσεια', first: 'Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν.', art: 'img/covers/03.webp', read: READ3, dark: true },
     { orig: 'The Cask of Amontillado', read: RD('아몬틸라도의 술통 에드거 앨런 포', 'The Cask of Amontillado Edgar Allan Poe', 'アモンティリャードの酒樽 エドガー・アラン・ポー', 0, 1063), art: 'img/covers/04.webp', dark: true },   // amontillado
     { orig: 'The Great Gatsby', read: RD('위대한 개츠비 F. 스콧 피츠제럴드', 'The Great Gatsby F. Scott Fitzgerald', 'グレート・ギャツビー F・スコット・フィッツジェラルド', 0, 64317), art: 'img/covers/05.webp', dark: true },   // gatsby
