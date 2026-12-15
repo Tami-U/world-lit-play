@@ -425,6 +425,8 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
 /* 낭독기 전용 글자, WebGL 없을 때만 보이는 안내 */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .plain .noglnote{display:none}.nogl .plain .noglnote{display:block;font-size:13px;line-height:24px;color:var(--sub);margin:-8px 0 24px}
+/* 나라를 아는 동안(첫 방문 한 번, 보통 0.3초 안) 목차를 비워 둔다. 자리는 그대로 */
+.geo-wait .shelfline{visibility:hidden}
 </style>
 </head>
 <body>
@@ -434,11 +436,11 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
   <div class="intro"><span class="lens" aria-hidden="true"><canvas></canvas></span>
     <h1 class="h1">아직 안 읽은 그 책.</h1>
     <p class="body">게임으로 십 분.<br>결말은 책에서.</p>
-    <p class="shelfline sub" aria-hidden="true"><span>변신</span><span>동물농장</span><span>오디세이아</span></p>
+    <p class="shelfline sub" aria-hidden="true"><span>변신</span><span>오디세이아</span><span>아몬틸라도의 술통</span></p>
   </div>
 </section>
 <div id="run"></div>
-<section class="plain" id="plain" aria-label="전집 목록"><h2>세계문학 플레이전집</h2><ol><li><h3>변신</h3><p>프란츠 카프카, 1915</p><a href="https://tami-u.github.io/MET_Metamorphosis_web/">플레이</a></li><li><h3>동물농장</h3><p>조지 오웰, 1945</p></li><li><h3>오디세이아</h3><p>호메로스</p></li></ol></section>
+<section class="plain" id="plain" aria-label="전집 목록"><h2>세계문학 플레이전집</h2><ol><li><h3>변신</h3><p>프란츠 카프카, 1915</p><a href="https://tami-u.github.io/MET_Metamorphosis_web/">플레이</a></li><li><h3>오디세이아</h3><p>호메로스</p></li></ol></section>
 <section class="pub colo" id="pub">
   <p class="publine"><span data-t="colLine1"></span><span data-t="colLine2"></span></p>
   <div class="pubin">
@@ -472,6 +474,6 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
 <script src="js/i18n.js?v=1215j"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="js/lens.js?v=1215j"></script>
-<script type="module" src="js/stack.min.js?v=1215j"></script>
+<script type="module">await window.WLP.ready; await import("./js/stack.min.js?v=1215j");</script>
 </body>
 </html>
