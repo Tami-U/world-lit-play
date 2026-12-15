@@ -181,7 +181,8 @@
     { orig: 'Vingt mille lieues sous les mers', read: RD('해저 2만 리 쥘 베른', 'Twenty Thousand Leagues Under the Seas Jules Verne', '海底二万里 ジュール・ヴェルヌ') },   // twentythousand
     { orig: 'Der Process', read: RD('소송 프란츠 카프카', 'The Trial Franz Kafka', '審判 フランツ・カフカ') },   // trial
   ];
-  const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
+  // 표지가 아직 없는 권은 책장에서 뺀다(데이터는 남겨 두고, 표지 경로 art 가 생기면 자동으로 들어옴)
+  const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b)).filter(v => v.art || v.play);
 
   const root = document.documentElement; root.lang = lang; root.classList.add('l-' + lang);
   root.classList.add('vc', 'bp');

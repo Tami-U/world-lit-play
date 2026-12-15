@@ -3,7 +3,7 @@ import * as THREE from './vendor/three.module.js';
 /* ── 권 목록. 4권부터는 책장 길이를 보여주려는 자리 표시(준비 중)다. ── */
 const L = window.WLP, T = L.T, F = L.font, EN = L.lang==='en';
 const REAL = L.vols;
-const TOTAL = +(new URLSearchParams(location.search).get('n') || 40);
+const TOTAL = +(new URLSearchParams(location.search).get('n') || window.WLP.vols.length);
 const VB = true;   // 시안 B: 큰 세로 전집명 + 구석 정보 + 번호 목록 + 옆 책 흐림
 document.documentElement.classList.add('s13');   // 작은 글자는 13px 검정 (타미 확정)
 const p2n = n => String(n).padStart(2,'0');
