@@ -141,6 +141,11 @@ function skin(m,i){
 
 /* ── 스크롤: 값은 바로 쓰지 않고 한 박자 늦게 따라간다 ── */
 const STEP=()=>innerWidth<900?150:220;
+// 스크롤 매핑: 제목이 있는 권은 한 권에 STEP, 제목 없는 권(출간 예정)은 한 권에 STEP/3 만 내리면 넘어간다. 스크롤 위치(px, 책장 시작 기준) ↔ 권 번호는 이 두 함수로만 바꾼다.
+const NR=REAL.length, THIN=1/3;
+const posOf=i=>{ i=Math.min(TOTAL-1,Math.max(0,i)); return (i<=NR?i:NR+(i-NR)*THIN)*STEP(); };
+const idxOf=y=>{ const u=y/STEP(); return u<=NR?u:NR+(u-NR)/THIN; };
+const RUN=()=>posOf(TOTAL-1);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches||new URLSearchParams(location.search).get('rm')==='1';   // 동작 줄이기: 관성·회전·떠다님 없이 권이 바로 바뀐다
 if(RM) document.documentElement.classList.add('rm');
 const SM=RM?'auto':'smooth';
@@ -158,7 +163,7 @@ function size(){
   if(coarse){ canvas.style.height=hL+'px'; if(far) far.style.height=hL+'px'; }
   R.setSize(w,hL,false); cam.aspect=w/hL; wide=w>=900;
   cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
-  heroH=hero.offsetHeight; run.style.height=(TOTAL-1)*STEP()+h+'px';      // 마지막 권까지 닿게
+  heroH=hero.offsetHeight; run.style.height=RUN()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   for(const id of ['info','act']) document.getElementById(id).style.translate='';   // 재는 동안은 제자리
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv; kick=3;
@@ -189,7 +194,7 @@ addEventListener('resize',()=>{ const H=document.documentElement, fx=FIXH();
   if(fx) H.style.setProperty('--H',innerHeight+'px');
   size(); vgap(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
-addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>(TOTAL-1)*STEP()+4) return; const t=y<-heroH*.5?0:heroH+Math.max(0,Math.round(y/STEP()))*STEP(); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
+addEventListener('scroll',()=>{ clearTimeout(idle); idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>RUN()+4) return; const t=y<-heroH*.5?0:heroH+posOf(Math.max(0,Math.round(idxOf(y)))); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },200); },{passive:true});
 
 const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 // 폰: 옆 책은 따로 그려 겹치지 않고, 같은 장면 안에서 종이색 쪽으로 옅게 한다. 캔버스 두 장을 매 프레임 맞추지 않으니 느린 폰에서도 한 프레임 어긋남이 없다.
@@ -246,19 +251,19 @@ function progress(){
 const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
 function hit(e){ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/(canvas.clientHeight||innerHeight))*2+1); ray.setFromCamera(ptr,cam);
   const h=ray.intersectObjects(books.filter(b=>b.visible),true)[0]; return h?h.object.parent.userData.i:-1; }
-const goTo=i=>scrollTo({top:heroH+Math.min(TOTAL-1,Math.max(0,i))*STEP(),behavior:SM});
+const goTo=i=>scrollTo({top:heroH+posOf(i),behavior:SM});
 addEventListener('click',e=>{ if(scrollY<heroH*.9||(e.target.closest&&e.target.closest('a,button,input,.fbar,.fveil,.pub,.plain'))) return; const i=hit(e); if(i<0) return;
   if(i===Math.round(cur)&&vol(i).play){ track('hub-play-vol'+p2n(i+1)+'-cover'); location.href=vol(i).play; } else goTo(i); });
 addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; document.documentElement.style.cursor=scrollY>=heroH*.9&&!(e.target.closest&&e.target.closest('a,button,input,.fbar,.pub'))&&hit(e)>=0?'pointer':''; });
 /* 폰: 좌우로 밀어도 넘어간다 (위아래 스크롤은 그대로). 손가락을 따라오고, 떼면 가까운 권에 선다. */
 { let sx=0, sy=0, s0=0, lock=0, lx=0, lt=0, vx=0;
-  addEventListener('touchstart',e=>{ if(e.touches.length!==1||scrollY<heroH*.9||scrollY>heroH+(TOTAL-1)*STEP()+4||e.target.closest('a,button,.fbar,.fveil')){ lock=-1; return; } const t=e.touches[0]; sx=lx=t.clientX; sy=t.clientY; s0=scrollY; lock=0; vx=0; lt=e.timeStamp; },{passive:true});
+  addEventListener('touchstart',e=>{ if(e.touches.length!==1||scrollY<heroH*.9||scrollY>heroH+RUN()+4||e.target.closest('a,button,.fbar,.fveil')){ lock=-1; return; } const t=e.touches[0]; sx=lx=t.clientX; sy=t.clientY; s0=scrollY; lock=0; vx=0; lt=e.timeStamp; },{passive:true});
   addEventListener('touchmove',e=>{ if(lock<0) return; const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
     if(!lock){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1; if(lock<0) return; }
     if(e.cancelable) e.preventDefault();
     const dt=Math.max(1,e.timeStamp-lt); vx=.7*vx+.3*(t.clientX-lx)/dt; lx=t.clientX; lt=e.timeStamp;
-    scrollTo(0,Math.max(heroH,s0-dx*STEP()/(innerWidth*.55))); },{passive:false});
-  addEventListener('touchend',()=>{ if(lock!==1) return; lock=0; const x=(scrollY-heroH)/STEP();
+    scrollTo(0,heroH+posOf(idxOf(s0-heroH)-dx/(innerWidth*.55))); },{passive:false});   // 손가락 거리는 권 수로 센다(출간 예정 구간에서도 한 번 밀면 한 권)
+  addEventListener('touchend',()=>{ if(lock!==1) return; lock=0; const x=idxOf(scrollY-heroH);
     goTo(Math.abs(vx)>.35? (vx<0?Math.ceil(x+.05):Math.floor(x-.05)) : Math.round(x)); },{passive:true}); }
 /* 첫 화면 목차: 제목(또는 그 위 문진)을 누르면 그 권으로 */
 document.querySelectorAll('.shelfline [data-i]').forEach(el=>{ const go=()=>{ track('hub-toc-vol'+p2n(+el.dataset.i+1)); goTo(+el.dataset.i); };
@@ -267,7 +272,7 @@ document.querySelectorAll('.shelfline [data-i]').forEach(el=>{ const go=()=>{ tr
   if(ln&&first){ ln.addEventListener('pointerdown',e=>{ p0=[e.clientX,e.clientY]; });
     ln.addEventListener('pointerup',e=>{ if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])<8) { const t=(window.__lensOver&&window.__lensOver())||first; window.__lensPress?window.__lensPress(()=>t.click()):t.click(); } p0=null; }); } }
 addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.classList.contains('finding')) return; const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return;
-  if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round((scrollY-heroH)/STEP())+d); });
+  if(d<0&&Math.round(cur)===0) return; e.preventDefault(); goTo(Math.round(idxOf(scrollY-heroH))+d); });
 
 /* ── 시안 B 부속 ── */
 /* 찾기: 제목·저자(한·영·일)·원제·권 번호. 고르면 책장이 그 권으로 넘어간다. 먼 권은 1초 안에. */
@@ -287,7 +292,7 @@ addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.cl
   // 찾기가 열려 있는 동안엔 뒤 책장이 넘어가지 않게 스크롤을 잠근다(손가락·휠·스와이프)
   { const lock=e=>{ if(H.classList.contains('finding')) e.preventDefault(); }; addEventListener('touchmove',lock,{passive:false}); addEventListener('wheel',lock,{passive:false}); }
   const open=()=>{ H.classList.add('finding'); fq.value=''; sel=0; draw(); fq.placeholder=T.findPh; fq.focus({preventScroll:true}); pin(); setTimeout(pin,350); };
-  const far2=i=>{ const to=heroH+i*STEP(), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||RM){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
+  const far2=i=>{ const to=heroH+posOf(i), from=scrollY, d=Math.abs(to-from); if(d<STEP()*3.5||RM){ d<STEP()*3.5?goTo(i):scrollTo(0,to); return; }
     const t0=performance.now(), id=++jump; const step=t=>{ if(id!==jump) return; const p=Math.min(1,(t-t0)/900), e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; scrollTo(0,from+(to-from)*e); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
   const pick=i=>{ close(); track('hub-find-vol'+String(i+1).padStart(2,'0')); far2(i); };
   document.getElementById('fword').addEventListener('click',open);
@@ -298,7 +303,7 @@ addEventListener('keydown',e=>{ if(scrollY<heroH*.9||document.documentElement.cl
     if(e.key==='Escape') close(); else if(e.key==='Enter'){ if(hits.length) pick(hits[sel]); }
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){ if(!hits.length) return; e.preventDefault(); sel=(sel+(e.key==='ArrowDown'?1:hits.length-1))%hits.length; draw(); } });
   fres.addEventListener('click',e=>{ const li=e.target.closest('li[data-i]'); if(li) pick(+li.dataset.i); });
-  addEventListener('scroll',()=>{ const past=scrollY>heroH+(TOTAL-1)*STEP()+40; H.classList.toggle('past',past); if(H.classList.contains('finding')&&(past||scrollY<heroH*.5)) close(); },{passive:true});
+  addEventListener('scroll',()=>{ const past=scrollY>heroH+RUN()+40; H.classList.toggle('past',past); if(H.classList.contains('finding')&&(past||scrollY<heroH*.5)) close(); },{passive:true});
 }
 let far, fg, vname, vlist;
 const p2=n=>'('+String(n).padStart(2,'0')+')';
@@ -323,10 +328,10 @@ function vwords(i){
 for(const ev of ['visibilitychange','pageshow','focus']) addEventListener(ev,()=>{ kick=3; }); document.addEventListener('visibilitychange',()=>{ kick=3; }); canvas.addEventListener('webglcontextrestored',()=>{ kick=3; });   // 탭을 다녀오면 한 번 다시 그린다(쉬는 동안엔 안 그리므로)
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
 function frame(now){
-  if(scrollY>heroH+(TOTAL-1)*STEP()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
+  if(scrollY>heroH+RUN()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(!wide&&(++vgN%12)===0) vgap();   // 폰: 주소창·하단 바가 나오고 들어가는 건 resize 가 안 올 때가 있어서 계속 본다
-  const target=Math.min(TOTAL-1,Math.max(0,(scrollY-heroH)/STEP()));
+  const target=Math.min(TOTAL-1,Math.max(0,idxOf(scrollY-heroH)));
   const pr=Math.min(1,scrollY/Math.max(1,heroH)); heroK=1-pr*pr*(3-2*pr); rise=peekD*heroK;
   const show=ss(.45,.95,scrollY/Math.max(1,heroH));              // 첫 화면이 올라가면 책장이 열린다
   info.style.translate=act.style.translate=(heroX*heroK*PPU).toFixed(1)+'px '+(rise*PPU).toFixed(1)+'px';   // 저자·제목·플레이는 책에 붙어서 같이 올라온다(책 위에 먼저 뜨지 않게)
