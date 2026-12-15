@@ -17,7 +17,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1214a">
+<link rel="modulepreload" href="js/stack.min.js?v=1215a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="gf" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet" media="print">
@@ -414,12 +414,20 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
 .vb .vname{justify-content:center}
 /* 터치 기기: 아래쪽은 브라우저 바가 덮을 수 있어 아래 여백을 더 둔다(위 12 · 아래 28) */
 .fixh.vb .vname{justify-content:flex-start;padding-top:12px;box-sizing:border-box}
+/* 맨 아래 = 판권면. 위에 펴내는 말, 아래에 만든 사람·때·도구. 선·라벨 없이 자리와 크기로만 나눈다 */
+.pub.colo{flex-direction:column;justify-content:space-between;align-items:flex-start;padding-top:96px;border-top:0}
+.pub.colo .publine{max-width:720px}
+.coloby span{display:block;font-size:13px;line-height:26px;color:var(--sub);letter-spacing:.02em}
+.colonav{margin-top:48px;display:flex;gap:32px;align-items:baseline}
+.colonav .totop{margin-top:0!important}
+@media(min-width:900px){.coloby span{font-size:15px;line-height:30px}}
+.nogl .pub.colo{padding-top:48px}.nogl .pub.colo .pubin{margin-top:48px}
 </style>
 </head>
 <body>
 <section class="hero" id="hero">
   <nav class="lang" aria-label="Language"></nav>
-  <a class="ask" href="#pub" data-t="ask"></a>
+  <a class="ask" href="publishers.html" data-t="ask"></a>
   <div class="intro"><span class="lens" aria-hidden="true"><canvas></canvas></span>
     <h1 class="h1">아직 안 읽은 그 책.</h1>
     <p class="body">게임으로 십 분.<br>결말은 책에서.</p>
@@ -428,13 +436,11 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
 </section>
 <div id="run"></div>
 <section class="plain" id="plain" aria-label="전집 목록"><h2>세계문학 플레이전집</h2><ol><li><h3>변신</h3><p>프란츠 카프카, 1915</p><a href="https://tami-u.github.io/MET_Metamorphosis_web/">플레이</a></li><li><h3>동물농장</h3><p>조지 오웰, 1945</p></li><li><h3>오디세이아</h3><p>호메로스</p></li></ol></section>
-<section class="pub" id="pub">
+<section class="pub colo" id="pub">
+  <p class="publine"><span data-t="colLine1"></span><span data-t="colLine2"></span></p>
   <div class="pubin">
-    <p class="publab" data-t="pubLab"></p>
-    <p class="publine"><span data-t="pubLine1"></span><span data-t="pubLine2"></span></p>
-    <a class="pubcta" id="pubcta" href="mailto:tamiwriter@naver.com" data-t="pubCta"></a>
-    <button type="button" id="mail">tamiwriter@naver.com</button>
-    <a class="totop" href="#hero" data-t="top"></a>
+    <p class="coloby"><span data-t="series"></span><span data-t="colBy"></span><span data-t="colYear"></span><span lang="en">Unity, Three.js, Midjourney, Stable Audio, Claude</span></p>
+    <p class="colonav"><a class="ask" href="publishers.html" data-t="ask"></a><a class="totop" href="#hero" data-t="top"></a></p>
   </div>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -460,9 +466,9 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script src="js/i18n.js?v=1214a"></script>
+<script src="js/i18n.js?v=1215a"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/lens.js?v=1214a"></script>
-<script type="module" src="js/stack.min.js?v=1214a"></script>
+<script src="js/lens.js?v=1215a"></script>
+<script type="module" src="js/stack.min.js?v=1215a"></script>
 </body>
 </html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>출간 문의 — 세계문학 플레이전집</title>
+<meta name="description" content="가지고 계신 고전을 십 분 분량의 게임으로 펴냅니다. 엔딩은 귀사의 원작 구매 페이지로 이어집니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세계문학 플레이전집">
+<meta property="og:title" content="출간 문의 — 세계문학 플레이전집">
+<meta property="og:image" content="https://tami-u.github.io/world-lit-play/img/og_v02.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="canonical" href="https://tami-u.github.io/world-lit-play/publishers.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Noto+Serif+KR:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* 출판사에게 건네는 한 장. 전집 화면과 같은 종이·글자·여백(8·16·24·48·96) */
+:root{--paper:#f1f1ef;--ink:#171716;--m:20px}
+@media(min-width:900px){:root{--m:48px}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--ink);font-family:"Noto Serif KR",serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:24px var(--m) 48px}
+a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.02em}
+.lang{display:flex;gap:12px}.lang a{opacity:.45}.lang a.on{opacity:1}
+main{width:min(720px,100%);padding-top:96px}
+h1{font-size:22px;font-weight:300;line-height:36px;letter-spacing:.01em;word-break:keep-all}h1 span{display:block}
+.cta{display:inline-block;margin-top:48px;font-size:22px;font-weight:600;line-height:32px;transition:transform .32s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+.cta:hover{transform:translateX(4px)}.cta:active{transform:scale(.97);opacity:.6;transition-duration:.08s}
+#mail{display:block;margin-top:8px;font:inherit;font-size:13px;letter-spacing:.02em;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;transition:opacity .2s}
+#mail:hover{opacity:.6}
+.back{display:inline-block;margin-top:48px;font-size:13px;letter-spacing:.02em}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 16px;background:var(--ink);color:var(--paper);font-size:13px;padding:8px 16px;border-radius:24px;opacity:0;transition:opacity .25s,translate .25s;pointer-events:none}
+.toast.on{opacity:1;translate:-50% 0}
+html[lang=en] h1,html[lang=en] .cta{letter-spacing:0}
+@media(min-width:900px){header,#mail,.back{font-size:15px}}
+@media(max-width:899px){html[lang=ja] h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a id="home" href="./" data-t="series">세계문학 플레이전집</a><nav class="lang" aria-label="Language"></nav></header>
+<main>
+  <h1><span data-t="l1">가지고 계신 고전을 십 분 분량의 게임으로 펴냅니다.</span><span data-t="l2">엔딩은 귀사의 원작 구매 페이지로 이어집니다.</span></h1>
+  <a class="cta" id="cta" href="mailto:tamiwriter@naver.com" data-t="cta">출간 문의하기</a>
+  <button type="button" id="mail">tamiwriter@naver.com</button>
+  <a class="back" id="back" href="./" data-t="back">전집으로</a>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var D={
+    ko:{series:'세계문학 플레이전집',l1:'가지고 계신 고전을 십 분 분량의 게임으로 펴냅니다.',l2:'엔딩은 귀사의 원작 구매 페이지로 이어집니다.',cta:'출간 문의하기',back:'전집으로',copied:'메일 주소를 복사했습니다',fail:'메일 주소: ',title:'출간 문의'},
+    en:{series:'World Literature Play Collection',l1:'We publish the classics on your list as ten-minute games.',l2:'The ending leads to your purchase page for the original.',cta:'Publish with us',back:'Back to the collection',copied:'Email address copied',fail:'Email: ',title:'For publishers'},
+    ja:{series:'世界文学プレイ全集',l1:'お持ちの古典を、10分のゲームとして刊行します。',l2:'エンディングは、貴社の原作購入ページへつながります。',cta:'刊行について相談する',back:'全集へ',copied:'メールアドレスをコピーしました',fail:'メール: ',title:'刊行のご相談'}};
+  var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('wlp-lang')}catch(e){}
+  var L=(q||s||navigator.language||'ko').slice(0,2).toLowerCase();if(!D[L])L='en';
+  var T=D[L];document.documentElement.lang=L;document.title=T.title+' — '+T.series;
+  document.querySelectorAll('[data-t]').forEach(function(n){n.textContent=T[n.dataset.t]});
+  ['home','back'].forEach(function(i){document.getElementById(i).href='./?lang='+L});
+  document.querySelector('.lang').innerHTML=['ko','en','ja'].map(function(l){return '<a href="?lang='+l+'"'+(l===L?' class="on" aria-current="true"':'')+'>'+l.toUpperCase()+'</a>'}).join('');
+  var gc=function(n){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:n,title:n,event:true})}catch(e){}};
+  var toast=document.getElementById('toast'),tt,say=function(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on')},2200)};
+  document.getElementById('cta').addEventListener('click',function(){gc('hub-contact-mail')});
+  var mail=document.getElementById('mail');
+  mail.addEventListener('click',function(){var a=mail.textContent,ok=function(){say(T.copied)},no=function(){say(T.fail+a)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(ok,no);else no();gc('hub-contact-copy')});
+})();
+</script>
+</body>
+</html>
