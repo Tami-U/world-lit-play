@@ -21,15 +21,165 @@
   const kyobo = q => 'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent(q), amz = q => 'https://www.amazon.co.jp/s?k=' + encodeURIComponent(q);
   const READ2 = { ko: kyobo('동물농장 조지 오웰'), en: 'https://bookshop.org/search?keywords=' + encodeURIComponent('Animal Farm George Orwell'), ja: amz('動物農場 オーウェル') }[lang];
   const READ3 = { ko: kyobo('오디세이아 호메로스'), en: 'https://www.gutenberg.org/ebooks/1727', ja: amz('オデュッセイア ホメロス') }[lang];
+  /* 4권부터: 원작 읽기 링크. 한국어는 서점 검색, 영어는 저작권이 끝난 전문(구텐베르크 검색), 일본어는 서점 검색. 영어 전문이 없는 권(nopd)은 서점 검색 */
+  const RD = (k, e, j, nopd) => ({ ko: kyobo(k), en: nopd ? 'https://bookshop.org/search?keywords=' + encodeURIComponent(e) : 'https://www.gutenberg.org/ebooks/search/?query=' + encodeURIComponent(e), ja: amz(j) })[lang];
   const VA = {
-    ko: [['변신', '프란츠 카프카', '1915'], ['동물농장', '조지 오웰', '1945'], ['오디세이아', '호메로스', '기원전 8세기경']],
-    en: [['The Metamorphosis', 'Franz Kafka', '1915'], ['Animal Farm', 'George Orwell', '1945'], ['The Odyssey', 'Homer', 'c. 8th century BC']],
-    ja: [['変身', 'フランツ・カフカ', '1915'], ['動物農場', 'ジョージ・オーウェル', '1945'], ['オデュッセイア', 'ホメロス', '紀元前8世紀頃']],
+    ko: [['변신', '프란츠 카프카', '1915'], ['동물농장', '조지 오웰', '1945'], ['오디세이아', '호메로스', '기원전 8세기경'],
+      ['아몬틸라도의 술통', '에드거 앨런 포', '1846'],
+      ['위대한 개츠비', 'F. 스콧 피츠제럴드', '1925'],
+      ['오페라의 유령', '가스통 르루', '1910'],
+      ['프랑켄슈타인', '메리 셸리', '1818'],
+      ['살로메', '오스카 와일드', '1893'],
+      ['드라큘라', '브램 스토커', '1897'],
+      ['지킬 박사와 하이드 씨', '로버트 루이스 스티븐슨', '1886'],
+      ['오만과 편견', '제인 오스틴', '1813'],
+      ['안나 카레니나', '레프 톨스토이', '1877'],
+      ['이상한 나라의 앨리스', '루이스 캐럴', '1865'],
+      ['주홍색 연구', '아서 코넌 도일', '1887'],
+      ['노트르담의 꼽추', '빅토르 위고', '1831'],
+      ['레 미제라블', '빅토르 위고', '1862'],
+      ['오즈의 마법사', 'L. 프랭크 바움', '1900'],
+      ['오이디푸스 왕', '소포클레스', '기원전 429년경'],
+      ['몬테크리스토 백작', '알렉상드르 뒤마', '1844'],
+      ['신곡: 지옥편', '단테 알리기에리', '1320년경'],
+      ['날개', '이상', '1936'],
+      ['노란 벽지', '샬럿 퍼킨스 길먼', '1892'],
+      ['지하로부터의 수기', '표도르 도스토옙스키', '1864'],
+      ['목걸이', '기 드 모파상', '1884'],
+      ['햄릿', '윌리엄 셰익스피어', '1601년경'],
+      ['맥베스', '윌리엄 셰익스피어', '1606년경'],
+      ['도리언 그레이의 초상', '오스카 와일드', '1890'],
+      ['폭풍의 언덕', '에밀리 브론테', '1847'],
+      ['제인 에어', '샬럿 브론테', '1847'],
+      ['죄와 벌', '표도르 도스토옙스키', '1866'],
+      ['이반 일리치의 죽음', '레프 톨스토이', '1886'],
+      ['필경사 바틀비', '허먼 멜빌', '1853'],
+      ['크리스마스 캐럴', '찰스 디킨스', '1843'],
+      ['어셔가의 몰락', '에드거 앨런 포', '1839'],
+      ['검은 고양이', '에드거 앨런 포', '1843'],
+      ['라쇼몽', '아쿠타가와 류노스케', '1915'],
+      ['운수 좋은 날', '현진건', '1924'],
+      ['메데이아', '에우리피데스', '기원전 431년'],
+      ['해저 2만 리', '쥘 베른', '1870'],
+      ['소송', '프란츠 카프카', '1925']],
+    en: [['The Metamorphosis', 'Franz Kafka', '1915'], ['Animal Farm', 'George Orwell', '1945'], ['The Odyssey', 'Homer', 'c. 8th century BC'],
+      ['The Cask of Amontillado', 'Edgar Allan Poe', '1846'],
+      ['The Great Gatsby', 'F. Scott Fitzgerald', '1925'],
+      ['The Phantom of the Opera', 'Gaston Leroux', '1910'],
+      ['Frankenstein', 'Mary Shelley', '1818'],
+      ['Salomé', 'Oscar Wilde', '1893'],
+      ['Dracula', 'Bram Stoker', '1897'],
+      ['Dr Jekyll and Mr Hyde', 'Robert Louis Stevenson', '1886'],
+      ['Pride and Prejudice', 'Jane Austen', '1813'],
+      ['Anna Karenina', 'Leo Tolstoy', '1877'],
+      ['Alice in Wonderland', 'Lewis Carroll', '1865'],
+      ['A Study in Scarlet', 'Arthur Conan Doyle', '1887'],
+      ['The Hunchback of Notre-Dame', 'Victor Hugo', '1831'],
+      ['Les Misérables', 'Victor Hugo', '1862'],
+      ['The Wonderful Wizard of Oz', 'L. Frank Baum', '1900'],
+      ['Oedipus Rex', 'Sophocles', 'c. 429 BC'],
+      ['The Count of Monte Cristo', 'Alexandre Dumas', '1844'],
+      ['Inferno', 'Dante Alighieri', 'c. 1320'],
+      ['Wings', 'Yi Sang', '1936'],
+      ['The Yellow Wallpaper', 'Charlotte Perkins Gilman', '1892'],
+      ['Notes from Underground', 'Fyodor Dostoevsky', '1864'],
+      ['The Necklace', 'Guy de Maupassant', '1884'],
+      ['Hamlet', 'William Shakespeare', 'c. 1601'],
+      ['Macbeth', 'William Shakespeare', 'c. 1606'],
+      ['The Picture of Dorian Gray', 'Oscar Wilde', '1890'],
+      ['Wuthering Heights', 'Emily Brontë', '1847'],
+      ['Jane Eyre', 'Charlotte Brontë', '1847'],
+      ['Crime and Punishment', 'Fyodor Dostoevsky', '1866'],
+      ['The Death of Ivan Ilyich', 'Leo Tolstoy', '1886'],
+      ['Bartleby, the Scrivener', 'Herman Melville', '1853'],
+      ['A Christmas Carol', 'Charles Dickens', '1843'],
+      ['The Fall of the House of Usher', 'Edgar Allan Poe', '1839'],
+      ['The Black Cat', 'Edgar Allan Poe', '1843'],
+      ['Rashōmon', 'Ryūnosuke Akutagawa', '1915'],
+      ['A Lucky Day', 'Hyun Jin-geon', '1924'],
+      ['Medea', 'Euripides', '431 BC'],
+      ['Twenty Thousand Leagues Under the Seas', 'Jules Verne', '1870'],
+      ['The Trial', 'Franz Kafka', '1925']],
+    ja: [['変身', 'フランツ・カフカ', '1915'], ['動物農場', 'ジョージ・オーウェル', '1945'], ['オデュッセイア', 'ホメロス', '紀元前8世紀頃'],
+      ['アモンティリャードの酒樽', 'エドガー・アラン・ポー', '1846'],
+      ['グレート・ギャツビー', 'F・スコット・フィッツジェラルド', '1925'],
+      ['オペラ座の怪人', 'ガストン・ルルー', '1910'],
+      ['フランケンシュタイン', 'メアリー・シェリー', '1818'],
+      ['サロメ', 'オスカー・ワイルド', '1893'],
+      ['ドラキュラ', 'ブラム・ストーカー', '1897'],
+      ['ジキル博士とハイド氏', 'ロバート・ルイス・スティーヴンソン', '1886'],
+      ['高慢と偏見', 'ジェイン・オースティン', '1813'],
+      ['アンナ・カレーニナ', 'レフ・トルストイ', '1877'],
+      ['不思議の国のアリス', 'ルイス・キャロル', '1865'],
+      ['緋色の研究', 'アーサー・コナン・ドイル', '1887'],
+      ['ノートルダム・ド・パリ', 'ヴィクトル・ユゴー', '1831'],
+      ['レ・ミゼラブル', 'ヴィクトル・ユゴー', '1862'],
+      ['オズの魔法使い', 'L・フランク・ボーム', '1900'],
+      ['オイディプス王', 'ソポクレス', '紀元前429年頃'],
+      ['モンテ・クリスト伯', 'アレクサンドル・デュマ', '1844'],
+      ['神曲 地獄篇', 'ダンテ・アリギエーリ', '1320年頃'],
+      ['翼', '李箱', '1936'],
+      ['黄色い壁紙', 'シャーロット・パーキンス・ギルマン', '1892'],
+      ['地下室の手記', 'フョードル・ドストエフスキー', '1864'],
+      ['首飾り', 'ギ・ド・モーパッサン', '1884'],
+      ['ハムレット', 'ウィリアム・シェイクスピア', '1601年頃'],
+      ['マクベス', 'ウィリアム・シェイクスピア', '1606年頃'],
+      ['ドリアン・グレイの肖像', 'オスカー・ワイルド', '1890'],
+      ['嵐が丘', 'エミリー・ブロンテ', '1847'],
+      ['ジェイン・エア', 'シャーロット・ブロンテ', '1847'],
+      ['罪と罰', 'フョードル・ドストエフスキー', '1866'],
+      ['イワン・イリッチの死', 'レフ・トルストイ', '1886'],
+      ['書記バートルビー', 'ハーマン・メルヴィル', '1853'],
+      ['クリスマス・キャロル', 'チャールズ・ディケンズ', '1843'],
+      ['アッシャー家の崩壊', 'エドガー・アラン・ポー', '1839'],
+      ['黒猫', 'エドガー・アラン・ポー', '1843'],
+      ['羅生門', '芥川龍之介', '1915'],
+      ['運のいい日', '玄鎮健', '1924'],
+      ['メデイア', 'エウリピデス', '紀元前431年'],
+      ['海底二万里', 'ジュール・ヴェルヌ', '1870'],
+      ['審判', 'フランツ・カフカ', '1925']],
   }, V = VA[lang];
   const base = [
     { orig: 'Die Verwandlung', first: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.', play: GAME, read: READ, dark: true },
     { orig: 'Animal Farm', first: 'Mr. Jones, of the Manor Farm, had locked the hen-houses for the night…', art: 'img/covers/02.webp', read: READ2, dark: true },
     { orig: 'Odysseia', first: 'Ἄνδρα μοι ἔννεπε, Μοῦσα, πολύτροπον, ὃς μάλα πολλὰ πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσεν.', art: 'img/covers/03.webp', read: READ3, dark: true },
+    { orig: 'The Cask of Amontillado', read: RD('아몬틸라도의 술통 에드거 앨런 포', 'The Cask of Amontillado Edgar Allan Poe', 'アモンティリャードの酒樽 エドガー・アラン・ポー') },   // amontillado
+    { orig: 'The Great Gatsby', read: RD('위대한 개츠비 F. 스콧 피츠제럴드', 'The Great Gatsby F. Scott Fitzgerald', 'グレート・ギャツビー F・スコット・フィッツジェラルド') },   // gatsby
+    { orig: "Le Fantôme de l'Opéra", read: RD('오페라의 유령 가스통 르루', 'The Phantom of the Opera Gaston Leroux', 'オペラ座の怪人 ガストン・ルルー') },   // phantom
+    { orig: 'Frankenstein; or, The Modern Prometheus', read: RD('프랑켄슈타인 메리 셸리', 'Frankenstein Mary Shelley', 'フランケンシュタイン メアリー・シェリー') },   // frankenstein
+    { orig: 'Salomé', read: RD('살로메 오스카 와일드', 'Salomé Oscar Wilde', 'サロメ オスカー・ワイルド') },   // salome
+    { orig: 'Dracula', read: RD('드라큘라 브램 스토커', 'Dracula Bram Stoker', 'ドラキュラ ブラム・ストーカー') },   // dracula
+    { orig: 'Strange Case of Dr Jekyll and Mr Hyde', read: RD('지킬 박사와 하이드 씨 로버트 루이스 스티븐슨', 'Dr Jekyll and Mr Hyde Robert Louis Stevenson', 'ジキル博士とハイド氏 ロバート・ルイス・スティーヴンソン') },   // jekyll
+    { orig: 'Pride and Prejudice', read: RD('오만과 편견 제인 오스틴', 'Pride and Prejudice Jane Austen', '高慢と偏見 ジェイン・オースティン') },   // pride
+    { orig: 'Анна Каренина', read: RD('안나 카레니나 레프 톨스토이', 'Anna Karenina Leo Tolstoy', 'アンナ・カレーニナ レフ・トルストイ') },   // anna
+    { orig: "Alice's Adventures in Wonderland", read: RD('이상한 나라의 앨리스 루이스 캐럴', 'Alice in Wonderland Lewis Carroll', '不思議の国のアリス ルイス・キャロル') },   // alice
+    { orig: 'A Study in Scarlet', read: RD('주홍색 연구 아서 코넌 도일', 'A Study in Scarlet Arthur Conan Doyle', '緋色の研究 アーサー・コナン・ドイル') },   // sherlock
+    { orig: 'Notre-Dame de Paris', read: RD('노트르담의 꼽추 빅토르 위고', 'The Hunchback of Notre-Dame Victor Hugo', 'ノートルダム・ド・パリ ヴィクトル・ユゴー') },   // notredame
+    { orig: 'Les Misérables', read: RD('레 미제라블 빅토르 위고', 'Les Misérables Victor Hugo', 'レ・ミゼラブル ヴィクトル・ユゴー') },   // miserables
+    { orig: 'The Wonderful Wizard of Oz', read: RD('오즈의 마법사 L. 프랭크 바움', 'The Wonderful Wizard of Oz L. Frank Baum', 'オズの魔法使い L・フランク・ボーム') },   // oz
+    { orig: 'Oidipous Tyrannos', read: RD('오이디푸스 왕 소포클레스', 'Oedipus Rex Sophocles', 'オイディプス王 ソポクレス') },   // oedipus
+    { orig: 'Le Comte de Monte-Cristo', read: RD('몬테크리스토 백작 알렉상드르 뒤마', 'The Count of Monte Cristo Alexandre Dumas', 'モンテ・クリスト伯 アレクサンドル・デュマ') },   // montecristo
+    { orig: 'Inferno', read: RD('신곡: 지옥편 단테 알리기에리', 'Inferno Dante Alighieri', '神曲 地獄篇 ダンテ・アリギエーリ') },   // inferno
+    { orig: '날개', read: RD('날개 이상', 'Wings Yi Sang', '翼 李箱', 1) },   // nalgae
+    { orig: 'The Yellow Wallpaper', read: RD('노란 벽지 샬럿 퍼킨스 길먼', 'The Yellow Wallpaper Charlotte Perkins Gilman', '黄色い壁紙 シャーロット・パーキンス・ギルマン') },   // yellowwall
+    { orig: 'Записки из подполья', read: RD('지하로부터의 수기 표도르 도스토옙스키', 'Notes from Underground Fyodor Dostoevsky', '地下室の手記 フョードル・ドストエフスキー') },   // underground
+    { orig: 'La Parure', read: RD('목걸이 기 드 모파상', 'The Necklace Guy de Maupassant', '首飾り ギ・ド・モーパッサン') },   // necklace
+    { orig: 'Hamlet', read: RD('햄릿 윌리엄 셰익스피어', 'Hamlet William Shakespeare', 'ハムレット ウィリアム・シェイクスピア') },   // hamlet
+    { orig: 'Macbeth', read: RD('맥베스 윌리엄 셰익스피어', 'Macbeth William Shakespeare', 'マクベス ウィリアム・シェイクスピア') },   // macbeth
+    { orig: 'The Picture of Dorian Gray', read: RD('도리언 그레이의 초상 오스카 와일드', 'The Picture of Dorian Gray Oscar Wilde', 'ドリアン・グレイの肖像 オスカー・ワイルド') },   // dorian
+    { orig: 'Wuthering Heights', read: RD('폭풍의 언덕 에밀리 브론테', 'Wuthering Heights Emily Brontë', '嵐が丘 エミリー・ブロンテ') },   // wuthering
+    { orig: 'Jane Eyre', read: RD('제인 에어 샬럿 브론테', 'Jane Eyre Charlotte Brontë', 'ジェイン・エア シャーロット・ブロンテ') },   // janeeyre
+    { orig: 'Преступление и наказание', read: RD('죄와 벌 표도르 도스토옙스키', 'Crime and Punishment Fyodor Dostoevsky', '罪と罰 フョードル・ドストエフスキー') },   // crimepunish
+    { orig: 'Смерть Ивана Ильича', read: RD('이반 일리치의 죽음 레프 톨스토이', 'The Death of Ivan Ilyich Leo Tolstoy', 'イワン・イリッチの死 レフ・トルストイ') },   // ivanilyich
+    { orig: 'Bartleby, the Scrivener', read: RD('필경사 바틀비 허먼 멜빌', 'Bartleby, the Scrivener Herman Melville', '書記バートルビー ハーマン・メルヴィル') },   // bartleby
+    { orig: 'A Christmas Carol', read: RD('크리스마스 캐럴 찰스 디킨스', 'A Christmas Carol Charles Dickens', 'クリスマス・キャロル チャールズ・ディケンズ') },   // carol
+    { orig: 'The Fall of the House of Usher', read: RD('어셔가의 몰락 에드거 앨런 포', 'The Fall of the House of Usher Edgar Allan Poe', 'アッシャー家の崩壊 エドガー・アラン・ポー') },   // usher
+    { orig: 'The Black Cat', read: RD('검은 고양이 에드거 앨런 포', 'The Black Cat Edgar Allan Poe', '黒猫 エドガー・アラン・ポー') },   // blackcat
+    { orig: '羅生門', read: RD('라쇼몽 아쿠타가와 류노스케', 'Rashōmon Ryūnosuke Akutagawa', '羅生門 芥川龍之介', 1) },   // rashomon
+    { orig: '운수 좋은 날', read: RD('운수 좋은 날 현진건', 'A Lucky Day Hyun Jin-geon', '運のいい日 玄鎮健', 1) },   // unsu
+    { orig: 'Mēdeia', read: RD('메데이아 에우리피데스', 'Medea Euripides', 'メデイア エウリピデス') },   // medea
+    { orig: 'Vingt mille lieues sous les mers', read: RD('해저 2만 리 쥘 베른', 'Twenty Thousand Leagues Under the Seas Jules Verne', '海底二万里 ジュール・ヴェルヌ') },   // twentythousand
+    { orig: 'Der Process', read: RD('소송 프란츠 카프카', 'The Trial Franz Kafka', '審判 フランツ・カフカ') },   // trial
   ];
   const vols = base.map((b, i) => Object.assign({ title: V[i][0], author: V[i][1], year: V[i][2] }, b));
 
