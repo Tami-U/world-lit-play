@@ -76,26 +76,32 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), dpr = Math.min(devicePixelRatio || 1, 2);
     let s = Math.min(dpr * 2, 4); const W0 = ir.width + pad * 2, H0 = ir.height + pad * 2;
     s = Math.min(s, max / W0, max / H0, Math.sqrt(12e6 / (W0 * H0)));
-    const c2 = document.createElement('canvas'); c2.width = Math.round(W0 * s); c2.height = Math.round(H0 * s);
-    const x = c2.getContext('2d'); pc = c2; px2 = x; pir = [ir.left, ir.top]; x.scale(s, s); x.translate(pad - ir.left, pad - ir.top); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+    // 먼저 무엇을 어디에 찍을지만 모은다. 지난번과 똑같으면(등장 뒤 다시 재 봐도 글자가 제자리면) 다시 찍지도 올리지도 않는다.
+    const mc = print.mc || (print.mc = document.createElement('canvas').getContext('2d')), ops = [], mark = {};
     const rg = document.createRange();
     const walk = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) {
       const el = n.parentElement; if (!n.data.trim() || el.closest('.lens')) continue;
       /* 시안 ?lens=peek: 목차 제목 자리에는 제목 대신 그 권 원작 첫 문장을 찍는다(문진 안에서만 보인다) */
       const pk = PEEK && el.closest('.shelfline [data-i]');
-      if (pk && pk.__done !== c2) { pk.__done = c2; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: homeC ? homeC[0] : r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; } }
+      if (pk && pk.__done !== mark) { pk.__done = mark; const v = window.WLP.vols[+pk.dataset.i]; if (v && v.first) { let r = pk.getBoundingClientRect(); if (pk.dataset.i === '0' && homeC) r = { left: ir.left + homeC[0], top: ir.top + homeC[1], width: 0, height: 0 }; spots[pk.dataset.i] = { text: v.first, x: homeC ? homeC[0] : r.left + r.width / 2 - ir.left, y: r.top + r.height / 2 - ir.top, r: D / 4.2 * .9, n: v.first.split(' ').length }; } }
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-      x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const m = x.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
-      x.globalAlpha = el.classList.contains('sub') || el.closest('.sub') ? .55 : 1;
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; mc.font = font;
+      const m = mc.measureText('가'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+      const alpha = el.classList.contains('sub') || el.closest('.sub') ? .55 : 1;
       const chars = [...n.data]; let off = 0;
       for (const ch of chars) {
         const len = ch.length; if (ch.trim()) { rg.setStart(n, off); rg.setEnd(n, off + len); const r = rg.getClientRects()[0];
-          if (r && r.width) x.fillText(ch, r.left, r.top + (r.height - asc - desc) / 2 + asc); }
+          if (r && r.width) ops.push([font, alpha, ch, r.left, r.top + (r.height - asc - desc) / 2 + asc]); }
         off += len;
       }
     }
+    const cw = Math.round(W0 * s), ch2 = Math.round(H0 * s), sig = [cw, ch2, s, pad, ir.left, ir.top, D, document.fonts ? document.fonts.status : ''].join() + JSON.stringify(ops);
+    if (ready && sig === print.sig && !rise && overI == null) return;   // 달라진 게 없다
+    print.sig = sig;
+    const c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch2;
+    const x = c2.getContext('2d'); pc = c2; px2 = x; pir = [ir.left, ir.top]; x.scale(s, s); x.translate(pad - ir.left, pad - ir.top); x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+    for (const [font, alpha, ch, fx, fy] of ops) { if (x.font !== font) x.font = font; x.globalAlpha = alpha; x.fillText(ch, fx, fy); }
     base = document.createElement('canvas'); base.width = c2.width; base.height = c2.height; base.getContext('2d').drawImage(c2, 0, 0); overI = null; rise = null;   // 제목만 찍힌 원판: 문진이 떠나면 이걸로 되돌린다
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);

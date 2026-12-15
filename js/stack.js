@@ -174,16 +174,17 @@ function size(){
   const w=innerWidth, coarse=matchMedia('(pointer:coarse)').matches, h=Math.min(FIXH()||1e9,probe.offsetHeight||1e9,innerHeight); lastW=w;
   canvas.style.height=''; const hL=coarse?Math.max(canvas.clientHeight||0,innerHeight,Math.min(screen.height||0,1400)):(canvas.clientHeight||innerHeight);
   if(coarse){ canvas.style.height=hL+'px'; if(far) far.style.height=hL+'px'; }
-  R.setSize(w,hL,false); cam.aspect=w/hL; wide=w>=900;
+  let cleared=false; { const k=R.getPixelRatio(); if(canvas.width!==Math.floor(w*k)||canvas.height!==Math.floor(hL*k)||!sizeKey){ R.setSize(w,hL,false); cleared=true; } }   // 크기가 그대로면 캔버스를 건드리지 않는다(건드리면 그림이 지워져 다시 그려야 한다)
+  cam.aspect=w/hL; wide=w>=900;
   cam.position.set(0,0,wide?13.5:Math.max(15,11.5/cam.aspect)); cam.updateProjectionMatrix();
   heroH=hero.offsetHeight; run.style.height=RUN()+h+'px';      // 마지막 권까지 닿게
   // 책 놓을 자리: 글자와 버튼 사이 빈 곳 한가운데, 들어갈 만큼만 크게
   for(const id of ['info','act']) document.getElementById(id).style.translate='';   // 재는 동안은 제자리
-  const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv; kick=3;
+  const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv;
   const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:(document.documentElement.classList.contains('hs')?208:328)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
   if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=Math.min(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight),(h-(wide?48:40))/9.3).toFixed(2)+'px'; }   // 영어 이름이 짧아도 한국어 전집명보다 굵어지지 않게(폭이 책·목록을 침범하지 않게)
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
-    far.width=wide?canvas.width:1; far.height=wide?canvas.height:1; cx=wide?0:(52/w)*Hv*cam.aspect;
+    { const fw=wide?canvas.width:1, fh=wide?canvas.height:1; if(far.width!==fw||far.height!==fh){ far.width=fw; far.height=fh; cleared=true; } } cx=wide?0:(52/w)*Hv*cam.aspect;
     capPending=true; }
   fit=Math.min(VB&&!wide?1.3:1,Math.max(.45,(bot-top)/hL*Hv/(BH*1.22*1.1)));
   stageY=(.5-((top+bot)/2)/hL)*Hv;
@@ -195,8 +196,10 @@ function size(){
   { const sl=document.querySelector('.shelfline'), slB=sl?sl.getBoundingClientRect().bottom+scrollY+24:0;   // 첫 화면에 걸친 책은 목차 아래로만 (화면이 짧으면 가려진다)
     peekD=stageY+.5*BH*1.22*fit-(.5-Math.max(h-(wide?120:(h<700?52:240)),slB)/hL)*Hv; }
   if(wide){ peekD=stageY+.02*Hv; heroX=.21*w/hL*Hv; } else heroX=0;
+  cam.updateMatrixWorld(); fr.setFromProjectionMatrix(frM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  { const k=[w,hL,wide,cam.position.z,fit,stageY,peekD,heroX,cx,PPU].map(v=>typeof v==='number'?v.toFixed(3):v).join(); if(cleared||k!==sizeKey){ sizeKey=k; kick=Math.max(kick,1); } }   // 자리가 실제로 바뀌었을 때만 다시 그린다(글꼴이 다 왔다는 신호처럼 아무것도 안 바뀌는 호출이 많다)
 }
-let kick=3, vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
+let sizeKey='', kick=1, vgN=0, PPU=0, fit=1, stageY=0, stageInfoH=180, peekD=0, rise=0, cx=0, capPending=false, heroX=0, heroK=0;
 // 폰: 권 목록은 재생 버튼에서 48px 넘게 떨어질 때만 보인다(주소창이 펴져 화면이 낮으면 숨는다)
 function vgap(){ if(!vlist) return; if(wide){ vlist.style.visibility=''; return; } const a={top:act.offsetParent?act.offsetParent.getBoundingClientRect().top+act.offsetTop:act.getBoundingClientRect().top}, v={top:vlist.getBoundingClientRect().top-(parseFloat(lateS)||0)}; vlist.style.visibility=(v.top-(a.top+56)>=44)?'':'hidden'; }   // 전환 중에는 목록이 밀려 있으니 그만큼 빼고 잰다
 addEventListener('resize',()=>{ const H=document.documentElement, fx=FIXH();
@@ -377,6 +380,9 @@ function vwords(i){
 }
 for(const ev of ['visibilitychange','pageshow','focus']) addEventListener(ev,()=>{ kick=3; }); document.addEventListener('visibilitychange',()=>{ kick=3; }); canvas.addEventListener('webglcontextrestored',()=>{ kick=3; });   // 탭을 다녀오면 한 번 다시 그린다(쉬는 동안엔 안 그리므로)
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
+// 화면 밖에 놓인 책(넓은 화면에서 오른쪽으로 줄 선 책들)은 보이는 책으로 치지 않는다. 넉넉하게 잰다(책 높이를 반지름으로).
+const fr=new THREE.Frustum(), frM=new THREE.Matrix4(), frS=new THREE.Sphere();
+function inView(m){ frS.center.copy(m.position); frS.radius=BH*m.scale.x; return fr.intersectsSphere(frS); }
 const snap=document.createElement('canvas'), sg=snap.getContext('2d'); let snapOK=false, sceneIdle=0, lastScene='';
 function frame(now){
   if(scrollY>heroH+RUN()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
@@ -402,7 +408,7 @@ function frame(now){
     const m=books[((i%POOL)+POOL)%POOL];
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
     place(m,i-cur,now/1000);
-    if(m.userData.i!==i){ if(m.visible) skin(m,i); else if(!late||Math.abs(i-cur)<Math.abs(late[1]-cur)) late=[m,i]; }   // 표지 그림은 보이는 책만 바로 그린다. 아직 안 보이는 책은 한 프레임에 한 권씩(가까운 권부터) 미리 그려 둔다: 첫 프레임에 일곱 권을 한꺼번에 그리지 않는다
+    if(m.userData.i!==i){ if(m.visible&&inView(m)) skin(m,i); else if(!late||Math.abs(i-cur)<Math.abs(late[1]-cur)) late=[m,i]; }   // 표지 그림은 보이는 책만 바로 그린다. 아직 안 보이는 책은 한 프레임에 한 권씩(가까운 권부터) 미리 그려 둔다: 첫 프레임에 일곱 권을 한꺼번에 그리지 않는다
     tint(m,VB&&!wide?1-DIM*ss(.5,.9,Math.abs(i-cur)):1); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
   }
   if(late) skin(late[0],late[1]);
@@ -411,16 +417,16 @@ function frame(now){
   if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     // 걸린 책이 살짝 떠 있는 움직임은 캔버스를 CSS 로 움직여서 낸다(index.html @keyframes bob). 그래서 움직인 게 없으면 다시 그리지 않는다: 쉬는 동안 메인 스레드·GPU 일이 0.
-    const lw=window.__lensWant&&window.__lensGrab; const sceneSig=cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, sig=(lw?window.__lensKey+'|':'')+sceneSig, same=sig===lastSig&&kick<=0; sceneIdle=sceneSig===lastScene&&kick<=0?sceneIdle+1:0; lastScene=sceneSig; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;   // 문진이 제자리를 떠나 움직이는 동안엔 그리고, 그린 직후 문진이 책을 떠 간다(문진이 멈추면 다시 쉰다)
+    const lw=window.__lensWant&&window.__lensGrab; const sceneSig=cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, sig=(lw?window.__lensKey+'|':'')+sceneSig, same=sig===lastSig&&kick<=0, forced=kick>0; sceneIdle=sceneSig===lastScene&&kick<=0?sceneIdle+1:0; lastScene=sceneSig; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;   // 문진이 제자리를 떠나 움직이는 동안엔 그리고, 그린 직후 문진이 책을 떠 간다(문진이 멈추면 다시 쉰다)
     // 책은 그대로고 문진만 움직이는 동안엔 책장을 다시 그리지 않는다: 마지막으로 그린 그림을 따로 떠 두고(snap) 문진은 그걸 읽는다
-    const snapFit=snapOK&&snap.width===canvas.width&&snap.height===canvas.height, draw=sceneIdle<3||(lw&&idleN<3&&!snapFit);   // 책이 움직였거나, 문진이 읽을 그림이 아직 없을 때만 그린다
+    const snapFit=snapOK&&snap.width===canvas.width&&snap.height===canvas.height, draw=sceneIdle<1||(lw&&idleN<1&&!snapFit);   // 책이 움직였거나, 문진이 읽을 그림이 아직 없을 때만 그린다
     if(!draw){}
     else if(!wide) R.render(scene,cam);
     else { f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
       books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
       { const bv=(2*.025*fit*PPU).toFixed(1)+'px'; if(bv!==bobS){ bobS=bv; canvas.style.setProperty('--bob',bv); } } }   // 값이 바뀔 때만: 매 프레임 다시 넣으면 WebKit 이 애니메이션을 다시 계산한다
-    if(draw){ if(lw){ if(snap.width!==canvas.width||snap.height!==canvas.height){ snap.width=canvas.width; snap.height=canvas.height; } else sg.clearRect(0,0,snap.width,snap.height); sg.drawImage(canvas,0,0); snapOK=true; } else snapOK=false; }
-    if(lw&&idleN<3) window.__lensGrab(canvas,wide?far:null,draw?null:snap);
+    if(draw){ if(lw||forced){ if(snap.width!==canvas.width||snap.height!==canvas.height){ snap.width=canvas.width; snap.height=canvas.height; } else sg.clearRect(0,0,snap.width,snap.height); sg.drawImage(canvas,0,0); snapOK=true; } else snapOK=false; }
+    if(lw&&idleN<1) window.__lensGrab(canvas,wide?far:null,draw?null:snap);
     document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
   } else { R.render(scene,cam); if(window.__lensWant&&window.__lensGrab) window.__lensGrab(canvas,null); }
   requestAnimationFrame(frame);
