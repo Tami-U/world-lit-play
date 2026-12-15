@@ -179,7 +179,7 @@ function size(){
   for(const id of ['info','act']) document.getElementById(id).style.translate='';   // 재는 동안은 제자리
   const Hv=2*cam.position.z*Math.tan(14*Math.PI/180), ib=document.getElementById('info').getBoundingClientRect(); PPU=hL/Hv; kick=3;
   const top=VB?(wide?64:72):(wide?96:ib.top+stageInfoH+20), bot=h-(VB?(wide?196:(document.documentElement.classList.contains('hs')?208:328)):(wide?120:112));   // 줄 문법 버튼(a1)은 두 줄이라 폰에서 자리를 더 준다
-  if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight)).toFixed(2)+'px'; }
+  if(VB){ const sp=vname.firstChild; if(EN){ vname.style.fontSize='100px'; vname.style.fontSize=Math.min(100*(h-(wide?48:40))/Math.max(1,sp.offsetHeight),(h-(wide?48:40))/9.3).toFixed(2)+'px'; }   // 영어 이름이 짧아도 한국어 전집명보다 굵어지지 않게(폭이 책·목록을 침범하지 않게)
     else vname.style.fontSize=((h-(wide?48:40))/[...T.series].reduce((n,c)=>n+(c===' '?.3:1),0)).toFixed(2)+'px';
     far.width=wide?canvas.width:1; far.height=wide?canvas.height:1; cx=wide?0:(52/w)*Hv*cam.aspect;
     capPending=true; }
@@ -235,7 +235,7 @@ let shown=-1, sw;
 function words(i){
   const v=vol(i);
   $('t-vol').innerHTML='제'+(i+1)+'권<i>Vol. '+roman(i+1)+'</i>';
-  $('t-title').textContent=v.title||T.soon; titleEl.style.removeProperty('font-size'); requestAnimationFrame(()=>{ const cw=titleEl.clientWidth, sw=titleEl.scrollWidth; if(cw&&sw>cw){ const fs=parseFloat(getComputedStyle(titleEl).fontSize); titleEl.style.setProperty('font-size',Math.max(14,Math.floor(fs*cw/sw*.96))+'px','important'); } });   // 긴 제목은 줄바꿈 대신 한 줄에 맞춰 줄인다(밑 줄과 안 겹치게) titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
+  $('t-title').textContent=v.title||T.soon; titleEl.style.removeProperty('font-size'); requestAnimationFrame(()=>{ const sw=$('t-title').offsetWidth, cw=Math.min(titleEl.clientWidth||1e9, innerWidth-titleEl.getBoundingClientRect().left-(wide?48:20)); /* 화면 오른쪽 끝도 넘지 않게 */ if(cw&&sw>cw){ const fs=parseFloat(getComputedStyle(titleEl).fontSize); titleEl.style.setProperty('font-size',Math.max(14,Math.floor(fs*cw/sw*.96))+'px','important'); } });   // 긴 제목은 줄바꿈 대신 한 줄에 맞춰 줄인다(밑 줄과 안 겹치게) titleEl.classList.toggle('long',[...(v.title||'')].length>=5); info.classList.toggle('blank',!!v.blank);
   $('t-author').textContent=v.author||'—'; $('t-year').textContent=v.year||'—'; $('t-orig').textContent=v.orig||'—';
   act.innerHTML=v.play?`<a href="${v.play}" data-ev="hub-play-vol${p2n(i+1)}"><b></b><span>${T.play}</span><i>${T.mins}</i></a><a class="sub" href="${v.read}" data-ev="hub-read-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.read}</span></a>`:(v.blank?'':'<em>'+T.soon+'</em>'+(v.read?`<a class="sub pre" href="${v.read}" data-ev="hub-preread-vol${p2n(i+1)}" target="_blank" rel="noopener"><span>${T.readFirst}</span></a>`:''));
   $('count').textContent=roman(i+1)+' / '+roman(TOTAL);
@@ -371,7 +371,7 @@ function vlistDraw(i){   // 아래 권 목록은 스크롤 위치를 바로 따�
 function vwords(i){
   vlistDraw(vShown<0?i:vShown);
   $('t-vol').innerHTML=p2(i+1)+'<i>/ '+p2(TOTAL)+'</i>';
-  const v=vol(i); $('t-author').textContent=v.blank?'':v.author+', '+v.year;
+  const v=vol(i); $('t-author').textContent=v.blank?'':L.line(v);
 }
 for(const ev of ['visibilitychange','pageshow','focus']) addEventListener(ev,()=>{ kick=3; }); document.addEventListener('visibilitychange',()=>{ kick=3; }); canvas.addEventListener('webglcontextrestored',()=>{ kick=3; });   // 탭을 다녀오면 한 번 다시 그린다(쉬는 동안엔 안 그리므로)
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;

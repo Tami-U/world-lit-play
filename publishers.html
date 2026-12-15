@@ -57,8 +57,8 @@ html[lang=en] h1,html[lang=en] .cta{letter-spacing:0}
 (function(){
   var D={
     ko:{series:'세계문학 플레이전집',l1:'가지고 계신 고전을 십 분 분량의 게임으로 펴냅니다.',l2:'엔딩은 귀사의 원작 구매 페이지로 이어집니다.',cta:'출간 문의하기',back:'전집으로',copied:'메일 주소를 복사했습니다',fail:'메일 주소: ',title:'출간 문의'},
-    en:{series:'World Literature Play Collection',l1:'We publish the classics on your list as ten-minute games.',l2:'The ending leads to your purchase page for the original.',cta:'Publish with us',back:'Back to the collection',copied:'Email address copied',fail:'Email: ',title:'For publishers'},
-    ja:{series:'世界文学プレイ全集',l1:'お持ちの古典を、10分のゲームとして刊行します。',l2:'エンディングは、貴社の原作購入ページへつながります。',cta:'刊行について相談する',back:'全集へ',copied:'メールアドレスをコピーしました',fail:'メール: ',title:'刊行のご相談'}};
+    en:{series:'Playable Classics',l1:'We publish the classics on your list as ten-minute games.',l2:'The ending leads to your purchase page for the original.',cta:'Work with us',back:'Back to the collection',copied:'Email address copied',fail:'Email: ',title:'For publishers'},
+    ja:{series:'世界文学プレイ全集',l1:'貴社の古典を、10分のゲームにします。',l2:'エンディングから、貴社の本の購入ページへご案内します。',cta:'刊行について相談する',back:'全集へ',copied:'メールアドレスをコピーしました',fail:'メール: ',title:'刊行のご相談'}};
   var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('wlp-lang')}catch(e){}
   var L=(q||s||navigator.language||'ko').slice(0,2).toLowerCase();if(!D[L])L='en';
   var T=D[L];document.documentElement.lang=L;document.title=T.title+' — '+T.series;

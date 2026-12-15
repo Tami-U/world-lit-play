@@ -17,7 +17,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="canonical" href="https://tami-u.github.io/world-lit-play/">
-<link rel="modulepreload" href="js/stack.min.js?v=1215f">
+<link rel="modulepreload" href="js/stack.min.js?v=1215g">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="gf" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Noto+Serif+KR:wght@200;300;400;600&display=swap" rel="stylesheet" media="print">
@@ -422,6 +422,9 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
 .colonav .totop{margin-top:0!important}
 @media(min-width:900px){.coloby span{font-size:15px;line-height:30px}}
 .nogl .pub.colo{padding-top:48px}.nogl .pub.colo .pubin{margin-top:48px}
+/* 낭독기 전용 글자, WebGL 없을 때만 보이는 안내 */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.plain .noglnote{display:none}.nogl .plain .noglnote{display:block;font-size:13px;line-height:24px;color:var(--sub);margin:-8px 0 24px}
 </style>
 </head>
 <body>
@@ -452,7 +455,7 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
   <ol class="fres" id="fres" role="listbox"></ol>
 </div>
 <div class="ui">
-  <div class="brand">세계문학 플레이전집<small>WORLD LITERATURE PLAY COLLECTION</small></div>
+  <div class="brand">세계문학 플레이전집<small>PLAYABLE CLASSICS</small></div>
   <div class="books" id="books">
   <div class="info" id="info">
     <span class="ln vol"><span id="t-vol"></span></span>
@@ -466,9 +469,9 @@ html.s13.bp.vc .act a.sub{font-size:14px!important;line-height:22px}
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script src="js/i18n.js?v=1215f"></script>
+<script src="js/i18n.js?v=1215g"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="js/lens.js?v=1215f"></script>
-<script type="module" src="js/stack.min.js?v=1215f"></script>
+<script src="js/lens.js?v=1215g"></script>
+<script type="module" src="js/stack.min.js?v=1215g"></script>
 </body>
 </html>
