@@ -141,15 +141,15 @@ void main(){float r=length(v);if(r>1.)discard;vec2 n=r>0.?v/r:vec2(0.);
   /* 책 비추기: 문진이 제자리를 떠나 있는 동안, 책장(stack.js)이 그린 직후에 문진 둘레만 작은 캔버스로 떠 와서 두 번째 텍스처로 올린다.
      책장 캔버스는 그린 그 프레임에만 읽을 수 있어서, 읽는 일은 stack.js 가 그린 바로 뒤에 이 함수를 불러서 한다. */
   let btex = null, bcv = null, bctx = null, hasBook = false, bkC = [0, 0], bkG = 1, bkCv = null, bkAt = [0, 0];
-  window.__lensGrab = (glc, farc) => {
+  window.__lensGrab = (glc, farc, still) => {   // still: 책장이 그대로일 때 stack.js 가 떠 둔 같은 크기 그림(화면 자리는 glc 로 잰다)
     if (!ready) return; const lr = lens.getBoundingClientRect(), D = lr.width; if (!D) return;
     const G = D * 1.4, N = Math.round(G * Math.min(devicePixelRatio || 1, 2)), x0 = lr.left + D / 2 - G / 2, y0 = lr.top + D / 2 - G / 2;
     if (!bcv) { bcv = document.createElement('canvas'); bctx = bcv.getContext('2d'); btex = gl.createTexture(); }
     if (bcv.width !== N) bcv.width = bcv.height = N; else bctx.clearRect(0, 0, N, N);
-    const put = (cvs, blur, al) => { const r = cvs.getBoundingClientRect(); if (!r.width || cvs.width < 2) return; const kx = cvs.width / r.width, ky = cvs.height / r.height;
-      bctx.filter = blur ? 'blur(' + (blur * N / G).toFixed(1) + 'px)' : 'none'; bctx.globalAlpha = al; bctx.drawImage(cvs, (x0 - r.left) * kx, (y0 - r.top) * ky, G * kx, G * ky, 0, 0, N, N); };
+    const put = (cvs, blur, al, px = cvs) => { const r = cvs.getBoundingClientRect(); if (!r.width || cvs.width < 2) return; const kx = cvs.width / r.width, ky = cvs.height / r.height;
+      bctx.filter = blur ? 'blur(' + (blur * N / G).toFixed(1) + 'px)' : 'none'; bctx.globalAlpha = al; bctx.drawImage(px, (x0 - r.left) * kx, (y0 - r.top) * ky, G * kx, G * ky, 0, 0, N, N); };
     if (farc) put(farc, 7, .92);   // 옆 책은 화면에서처럼 흐리게
-    put(glc, 0, 1); bctx.filter = 'none'; bctx.globalAlpha = 1;
+    put(glc, 0, 1, still || glc); bctx.filter = 'none'; bctx.globalAlpha = 1;
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, btex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bcv);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);

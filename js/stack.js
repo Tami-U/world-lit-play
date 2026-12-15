@@ -377,6 +377,7 @@ function vwords(i){
 }
 for(const ev of ['visibilitychange','pageshow','focus']) addEventListener(ev,()=>{ kick=3; }); document.addEventListener('visibilitychange',()=>{ kick=3; }); canvas.addEventListener('webglcontextrestored',()=>{ kick=3; });   // 탭을 다녀오면 한 번 다시 그린다(쉬는 동안엔 안 그리므로)
 let last=performance.now(), nudged=TOTAL<2, nudgeAt=0, nudgeT=0;
+const snap=document.createElement('canvas'), sg=snap.getContext('2d'); let snapOK=false, sceneIdle=0, lastScene='';
 function frame(now){
   if(scrollY>heroH+RUN()+innerHeight+40){ last=now; requestAnimationFrame(frame); return; }   // 맨 아래 구역이 책장을 다 덮으면 그리지 않는다(배터리)
   const dt=Math.min(.05,(now-last)/1000); last=now;
@@ -396,23 +397,30 @@ function frame(now){
   if(!RM&&!nudged&&show>.97&&target<.02&&Math.abs(cur)<.02){ if(!nudgeAt) nudgeAt=now+700; else if(now>nudgeAt){ nudged=true; nudgeT=now; } }
   else if(!nudged) nudgeAt=0;
   let nd=0; if(nudgeT){ const p=(now-nudgeT)/1100; if(p>=1||target>.04) nudgeT=0; else nd=.3*Math.sin(Math.PI*p)*Math.sin(Math.PI*p); }
-  const c=Math.round(cur);
+  const c=Math.round(cur); let late=null;
   for(let i=c-6;i<=c+6;i++){
     const m=books[((i%POOL)+POOL)%POOL];
     if(i<0||i>=TOTAL){ m.visible=false; continue; }
-    skin(m,i); place(m,i-cur,now/1000); tint(m,VB&&!wide?1-DIM*ss(.5,.9,Math.abs(i-cur)):1); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
+    place(m,i-cur,now/1000);
+    if(m.userData.i!==i){ if(m.visible) skin(m,i); else if(!late||Math.abs(i-cur)<Math.abs(late[1]-cur)) late=[m,i]; }   // 표지 그림은 보이는 책만 바로 그린다. 아직 안 보이는 책은 한 프레임에 한 권씩(가까운 권부터) 미리 그려 둔다: 첫 프레임에 일곱 권을 한꺼번에 그리지 않는다
+    tint(m,VB&&!wide?1-DIM*ss(.5,.9,Math.abs(i-cur)):1); if(nd){ m.position.x-=nd*1.5*fit; m.rotation.y+=nd*.8; }
   }
+  if(late) skin(late[0],late[1]);
   if(Math.abs(target-cur)<.35&&pr>.02) text(Math.round(target));
   progress();
   if(VB){                                                         // 걸린 책만 또렷하게: 옆 책은 따로 그려 흐린다
     const f=books[((c%POOL)+POOL)%POOL], vis=books.map(b=>b.visible);
     // 걸린 책이 살짝 떠 있는 움직임은 캔버스를 CSS 로 움직여서 낸다(index.html @keyframes bob). 그래서 움직인 게 없으면 다시 그리지 않는다: 쉬는 동안 메인 스레드·GPU 일이 0.
-    const lw=window.__lensWant&&window.__lensGrab; const sig=(lw?window.__lensKey+'|':'')+cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, same=sig===lastSig&&kick<=0; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;   // 문진이 제자리를 떠나 움직이는 동안엔 그리고, 그린 직후 문진이 책을 떠 간다(문진이 멈추면 다시 쉰다)
-    if(idleN<3&&!wide) R.render(scene,cam);
-    else if(idleN<3){ f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
+    const lw=window.__lensWant&&window.__lensGrab; const sceneSig=cur.toFixed(4)+'|'+vel.toFixed(4)+'|'+pr.toFixed(4)+'|'+nd.toFixed(4)+'|'+canvas.width+'x'+canvas.height+'|'+c, sig=(lw?window.__lensKey+'|':'')+sceneSig, same=sig===lastSig&&kick<=0; sceneIdle=sceneSig===lastScene&&kick<=0?sceneIdle+1:0; lastScene=sceneSig; lastSig=sig; if(kick>0) kick--; idleN=same?idleN+1:0;   // 문진이 제자리를 떠나 움직이는 동안엔 그리고, 그린 직후 문진이 책을 떠 간다(문진이 멈추면 다시 쉰다)
+    // 책은 그대로고 문진만 움직이는 동안엔 책장을 다시 그리지 않는다: 마지막으로 그린 그림을 따로 떠 두고(snap) 문진은 그걸 읽는다
+    const snapFit=snapOK&&snap.width===canvas.width&&snap.height===canvas.height, draw=sceneIdle<3||(lw&&idleN<3&&!snapFit);   // 책이 움직였거나, 문진이 읽을 그림이 아직 없을 때만 그린다
+    if(!draw){}
+    else if(!wide) R.render(scene,cam);
+    else { f.visible=false; R.render(scene,cam); fg.clearRect(0,0,far.width,far.height); fg.drawImage(canvas,0,0);
       books.forEach((b,k)=>b.visible=b===f&&vis[k]); R.render(scene,cam); books.forEach((b,k)=>b.visible=vis[k]);
       { const bv=(2*.025*fit*PPU).toFixed(1)+'px'; if(bv!==bobS){ bobS=bv; canvas.style.setProperty('--bob',bv); } } }   // 값이 바뀔 때만: 매 프레임 다시 넣으면 WebKit 이 애니메이션을 다시 계산한다
-    if(lw&&idleN<3) window.__lensGrab(canvas,wide?far:null);
+    if(draw){ if(lw){ if(snap.width!==canvas.width||snap.height!==canvas.height){ snap.width=canvas.width; snap.height=canvas.height; } else sg.clearRect(0,0,snap.width,snap.height); sg.drawImage(canvas,0,0); snapOK=true; } else snapOK=false; }
+    if(lw&&idleN<3) window.__lensGrab(canvas,wide?far:null,draw?null:snap);
     document.documentElement.classList.toggle('shelf',show>.5); document.documentElement.classList.toggle('in',pr>.97);
   } else { R.render(scene,cam); if(window.__lensWant&&window.__lensGrab) window.__lensGrab(canvas,null); }
   requestAnimationFrame(frame);
@@ -421,7 +429,7 @@ function frame(now){
 (async()=>{
   [house,lettering]=await Promise.all([img('img/house.webp'),img('img/titleV_light.png')]);
   await Promise.all(REAL.slice(0,4).filter(v=>v.art).map(async v=>{ arts[v.art]=await img(v.art); }));
-  REAL.forEach((v,i)=>{ if(v.art&&!arts[v.art]) img(v.art).then(a=>{ arts[v.art]=a; cache.delete(i); for(const b of books) if(b.userData.i===i){ b.userData.i=-1; skin(b,i); } }); });
+  REAL.forEach((v,i)=>{ if(v.art&&!arts[v.art]) img(v.art).then(a=>{ arts[v.art]=a; cache.delete(i); for(const b of books) if(b.userData.i===i){ b.userData.i=-1; skin(b,i); kick=3; } }); });
   try{ await (window.__fontCss||0); const tx=REAL.map(v=>v.title+v.author).join('')+T.soon+T.series; await Promise.all([200,300,400].map(w=>document.fonts.load(w+' 40px '+F,tx)).concat([document.fonts.load('italic 60px "Cormorant Garamond"','IVXL'),document.fonts.load('400 40px "Cormorant Garamond"',tx),document.fonts.load('300 40px "Cormorant Garamond"',tx)])); }catch(e){}
   words(0); stageInfoH=info.offsetHeight; shown=-1; size(); words(0); vgap(); requestAnimationFrame(frame); window.__ready=true; window.__cover=cover; window.__goTo=i=>scrollTo({top:heroH+posOf(i)}); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; setTimeout(vgap,50); size(); });
 })();
