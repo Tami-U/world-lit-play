@@ -38,17 +38,19 @@ function cover(i){
   if(v.dark){
     g.fillStyle='#0b0a09'; g.fillRect(0,0,W,H);
     const art=v.art&&arts[v.art];
-    if(art){ const s=Math.max(W/art.width,H/art.height), w=art.width*s, h=art.height*s; g.drawImage(art,(W-w)/2,(H-h)/2,w,h);
+    if(art&&v.lettered){ const J=46, s=Math.max((W-J)/art.width,H/art.height), w=art.width*s, h=art.height*s; g.drawImage(art,J+(W-J-w)/2,(H-h)/2,w,h); }   // 레터링이 그림에 들어간 표지: 어둡힘·코드 제목·저자 없음
+    else if(art){ const s=Math.max(W/art.width,H/art.height), w=art.width*s, h=art.height*s; g.drawImage(art,(W-w)/2,(H-h)/2,w,h);
       let gr=g.createLinearGradient(0,0,0,H*.55); gr.addColorStop(0,'rgba(11,10,9,.92)'); gr.addColorStop(.5,'rgba(11,10,9,.6)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.55);
       gr=g.createLinearGradient(0,H-130,0,H); gr.addColorStop(0,'rgba(11,10,9,0)'); gr.addColorStop(1,'rgba(11,10,9,.85)'); g.fillStyle=gr; g.fillRect(0,H-130,W,130); }
     else if(house){ const s=W/house.width; g.drawImage(house,0,H-house.height*s*0.62,W,house.height*s);
       const gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,'#0b0a09'); gr.addColorStop(.55,'rgba(11,10,9,.9)'); gr.addColorStop(1,'rgba(11,10,9,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.5); }
-    if(art){ g.fillStyle='#f1f1ef'; if(EN) htext(g,v.title,W-44,56,v.title.split(' ').length>4?34:44,'right'); else vtitle(g,v.title,W-92,54); }
+    if(art&&v.lettered){}
+    else if(art){ g.fillStyle='#f1f1ef'; if(EN) htext(g,v.title,W-44,56,v.title.split(' ').length>4?34:44,'right'); else vtitle(g,v.title,W-92,54); }
     else if(EN){ g.fillStyle='#f1f1ef'; htext(g,v.title,W/2,96,50,'center'); }
     else if(L.lang==='ja'){ g.fillStyle='#f1f1ef'; vtext(g,v.title,W/2,70,110,10); }
     else if(lettering){ const lh=300, lw=lettering.width*lh/lettering.height; g.drawImage(lettering,(W-lw)/2,54,lw,lh); }
     else { g.fillStyle='#f1f1ef'; vtext(g,v.title,W/2,70,110,10); }
-    g.fillStyle='rgba(241,241,239,.75)'; g.font='20px '+F; g.textAlign='center'; g.fillText(v.author,W/2,H-46);
+    if(!(art&&v.lettered)){ g.fillStyle='rgba(241,241,239,.75)'; g.font='20px '+F; g.textAlign='center'; g.fillText(v.author,W/2,H-46); }
   } else {
     g.fillStyle='#e9e8e3'; g.fillRect(0,0,W,H);
     g.fillStyle=BANDS[i%BANDS.length]; g.fillRect(0,H-150,W,150);
