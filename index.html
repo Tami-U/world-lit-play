@@ -235,6 +235,21 @@ canvas#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;disp
 .rm canvas#gl{animation:none}
 @media(prefers-reduced-motion:reduce){canvas#gl{animation:none}.fbar,.fveil,.fres li,.fword{transition:none!important}}
 </style>
+<script>/* 책장 글자 자리 맞춤: 책 자리는 stack.js 가 잡는다. 여기선 그 값을 읽어 CSS 변수로만 넘긴다.
+   --bx 책 왼쪽 끝(폰 권 목록이 같은 왼쪽 선에 선다) · --ly 재생 버튼 아래 48(폰 권 목록 자리) · --navw PC 오른쪽 위 문의·언어 묶음 폭(찾기가 그 왼쪽에 선다) */
+(function(){var R=document.documentElement,S=R.style,last='';
+ function fit(){var act=document.getElementById('act'),info=document.getElementById('info'),ui=document.querySelector('.ui'),vc=document.querySelector('.vcorner'),vl=document.querySelector('.vlist');
+  if(!act||!info||!vl) return false; var top=parseFloat(act.style.top),left=parseFloat(info.style.left),nav=vc?vc.offsetWidth:0,H=ui.clientHeight,k=[top,left,nav,H,vl.offsetHeight].join();
+  if(k===last||isNaN(top)) return true; last=k;
+  var cs=getComputedStyle(R),n=function(v){return parseFloat(cs.getPropertyValue(v))},ly=top+n('--play')+n('--s4');
+  S.setProperty('--bx',left+'px'); if(nav) S.setProperty('--navw',nav+'px');
+  var ok=ly+vl.offsetHeight<=H-n('--s3'); R.classList.toggle('ly',ok); if(ok) S.setProperty('--ly',ly+'px');
+  return true;}
+ var t=setInterval(function(){ if(!fit()) return; clearInterval(t);
+  new MutationObserver(fit).observe(document.getElementById('act'),{attributes:true,attributeFilter:['style']});
+  new MutationObserver(fit).observe(document.querySelector('.vlist'),{childList:true});
+  addEventListener('resize',function(){setTimeout(fit,60)}); },200);
+})();</script>
 </head>
 <body>
 <section class="hero" id="hero">
@@ -278,21 +293,6 @@ canvas#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;disp
   <div class="foot"><span>스크롤하면 넘어갑니다</span><span id="count"></span></div>
   </div>
 </div>
-<script>/* 책장 글자 자리 맞춤: 책 자리는 stack.js 가 잡는다. 여기선 그 값을 읽어 CSS 변수로만 넘긴다.
-   --bx 책 왼쪽 끝(폰 권 목록이 같은 왼쪽 선에 선다) · --ly 재생 버튼 아래 48(폰 권 목록 자리) · --navw PC 오른쪽 위 문의·언어 묶음 폭(찾기가 그 왼쪽에 선다) */
-(function(){var R=document.documentElement,S=R.style,last='';
- function fit(){var act=document.getElementById('act'),info=document.getElementById('info'),ui=document.querySelector('.ui'),vc=document.querySelector('.vcorner'),vl=document.querySelector('.vlist');
-  if(!act||!info||!vl) return false; var top=parseFloat(act.style.top),left=parseFloat(info.style.left),nav=vc?vc.offsetWidth:0,H=ui.clientHeight,k=[top,left,nav,H,vl.offsetHeight].join();
-  if(k===last||isNaN(top)) return true; last=k;
-  var cs=getComputedStyle(R),n=function(v){return parseFloat(cs.getPropertyValue(v))},ly=top+n('--play')+n('--s4');
-  S.setProperty('--bx',left+'px'); if(nav) S.setProperty('--navw',nav+'px');
-  var ok=ly+vl.offsetHeight<=H-n('--s3'); R.classList.toggle('ly',ok); if(ok) S.setProperty('--ly',ly+'px');
-  return true;}
- var t=setInterval(function(){ if(!fit()) return; clearInterval(t);
-  new MutationObserver(fit).observe(document.getElementById('act'),{attributes:true,attributeFilter:['style']});
-  new MutationObserver(fit).observe(document.querySelector('.vlist'),{childList:true});
-  addEventListener('resize',function(){setTimeout(fit,60)}); },200);
-})();</script>
 <script src="js/i18n.js?v=1215j"></script>
 <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="js/lens.js?v=1215j"></script>
