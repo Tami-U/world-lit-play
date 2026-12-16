@@ -12,3 +12,12 @@
     npx esbuild js/stack.js --bundle --minify --format=esm --target=es2020 --outfile=js/stack.min.js
 
 그리고 `index.html` 의 스크립트 주소 `?v=` 값을 올린다(캐시).
+
+## 디자인 토큰
+크기·간격은 `index.html` `<style>` 맨 위 `:root` 값만 쓴다(`publishers.html` 도 같은 값).
+
+- 간격 다섯: `--s1`~`--s5` = 8 · 16 · 24 · 48 · 96 (더 큰 간격은 둘을 더한다)
+- 글자 넷: `--t-s` · `--t-m` · `--t-l` · `--t-h` = 폰 13 · 17 · 22 · 28 / PC 15 · 20 · 28 · 44
+- 누르는 것은 전부 `--hit` 44px 이상, 재생 버튼 `--play` 56px
+- 새 값이 필요하면 규칙에 숫자를 적지 말고 토큰을 더한다. `!important` 로 덮어쓰지 않는다.
+- 책 자리는 `js/stack.js` 가 잡고, `index.html` 의 작은 스크립트가 그 값을 `--bx` · `--ly` · `--navw` 로 넘긴다.

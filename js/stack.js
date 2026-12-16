@@ -207,12 +207,17 @@ addEventListener('resize',()=>{ const H=document.documentElement, fx=FIXH();
   if(fx) H.style.setProperty('--H',innerHeight+'px');
   size(); vgap(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>vgap());
-let lastY=0, dirY=0;
-addEventListener('scroll',()=>{ const dy=scrollY-lastY; if(Math.abs(dy)>.5) dirY=Math.sign(dy); lastY=scrollY; clearTimeout(idle);
+// 스크롤 방향: 마지막 한 칸이 아니라, 가던 쪽에서 12px 넘게 되돌아와야 바뀐 것으로 친다. 손 뗄 때 떨림(2~3px)과 맨 위 고무줄 튕김(아이폰은 scrollY 가 음수까지 갔다 온다)에 방향이 뒤집혀 책장으로 다시 끌려가던 것 고침
+let dirY=0, extY=Math.max(0,scrollY); const TURN=12;
+addEventListener('scroll',()=>{ const sy=Math.max(0,scrollY);
+  if(dirY>0){ if(sy>extY) extY=sy; else if(extY-sy>TURN){ dirY=-1; extY=sy; } }
+  else if(dirY<0){ if(sy<extY) extY=sy; else if(sy-extY>TURN){ dirY=1; extY=sy; } }
+  else if(Math.abs(sy-extY)>TURN){ dirY=Math.sign(sy-extY); extY=sy; }
+  clearTimeout(idle);
   const inHero=scrollY<heroH-1;
   idle=setTimeout(()=>{ if(scrollY>heroH+STEP()) document.body.classList.add('moved'); const y=scrollY-heroH; if(y>RUN()+4) return;
     // 첫 화면↔책장: 방향만 보고 끝까지 보낸다(내리기 시작하면 첫 권까지, 올리기 시작하면 맨 위까지). 반 넘게 굴려야 넘어가던 것 고침
-    const t=y<0?(dirY>0?heroH:0):heroH+posOf(Math.max(0,Math.round(idxOf(y)))); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },inHero?90:200); },{passive:true});
+    const t=y<0?((dirY||(y>-heroH/2?1:-1))>0?heroH:0):heroH+posOf(Math.max(0,Math.round(idxOf(y)))); if(Math.abs(t-scrollY)>1) scrollTo({top:t,behavior:SM}); },inHero?90:200); },{passive:true});
 
 const ss=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 // 폰: 옆 책은 따로 그려 겹치지 않고, 같은 장면 안에서 종이색 쪽으로 옅게 한다. 캔버스 두 장을 매 프레임 맞추지 않으니 느린 폰에서도 한 프레임 어긋남이 없다.
