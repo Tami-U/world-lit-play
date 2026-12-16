@@ -18,28 +18,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Noto+Serif+KR:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-/* 출판사에게 건네는 한 장. 전집 화면과 같은 종이·글자·여백(8·16·24·48·96) */
-:root{--paper:#f1f1ef;--ink:#171716;--m:20px}
-@media(min-width:900px){:root{--m:48px}}
+/* 출판사에게 건네는 한 장. 토큰은 index.html 과 같은 값(간격 8·16·24·48·96, 글자 s·m·l, 누르는 자리 44) */
+:root{--paper:#f1f1ef;--ink:#171716;--sub:#6b6a66;
+ --s1:8px;--s2:16px;--s3:24px;--s4:48px;--s5:96px;--m:var(--s3);
+ --t-s:13px;--lh-s:24px;--t-l:22px;--lh-l:32px;
+ --hit:44px;--pad:15px;--in:calc((var(--hit) - var(--lh-s))/2);--hd:var(--s1);
+ --out:cubic-bezier(.2,.8,.2,1);--pop:cubic-bezier(.3,1.7,.5,1)}
+@media(min-width:900px){:root{--m:var(--s4);--t-s:15px;--t-l:28px;--lh-l:40px;--hd:var(--s2)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--paper);color:var(--ink);font-family:"Noto Serif KR",serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:24px var(--m) 48px}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:var(--hd) var(--m) calc(var(--s4) - var(--in))}
 a{color:inherit;text-decoration:none}
-header{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.02em}
-.lang{display:flex;gap:12px}.lang a{opacity:.45}.lang a.on{opacity:1}
-main{width:min(720px,100%);padding-top:96px}
-h1{font-size:22px;font-weight:300;line-height:36px;letter-spacing:.01em;word-break:keep-all}h1 span{display:block}
-.cta{display:inline-block;margin-top:48px;font-size:22px;font-weight:600;line-height:32px;transition:transform .32s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center}
+#home,.lang a,#mail,.back{display:inline-flex;align-items:center;min-height:var(--hit);min-width:var(--hit);font-size:var(--t-s);line-height:var(--lh-s);letter-spacing:.02em;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+#home:active,.lang a:active,#mail:active,.back:active{opacity:.5}
+.lang{display:flex;font-family:"Cormorant Garamond",serif;margin-right:calc(-1*var(--pad))}
+.lang a{padding:0 var(--pad);color:var(--sub)}.lang a.on{color:var(--ink)}
+main{width:min(720px,100%);padding-top:var(--s5)}
+h1{font-size:var(--t-l);font-weight:300;line-height:var(--lh-l);letter-spacing:.01em;word-break:keep-all}h1 span{display:block}
+.cta{display:inline-flex;align-items:center;min-height:var(--hit);margin-top:calc(var(--s4) - 6px);font-size:var(--t-l);font-weight:600;line-height:var(--lh-l);transition:transform .32s var(--pop),opacity .2s}
 .cta:hover{transform:translateX(4px)}.cta:active{transform:scale(.97);opacity:.6;transition-duration:.08s}
-#mail{display:block;margin-top:8px;font:inherit;font-size:13px;letter-spacing:.02em;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;transition:opacity .2s}
+#mail{display:flex;font-family:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
 #mail:hover{opacity:.6}
-.back{display:inline-block;margin-top:48px;font-size:13px;letter-spacing:.02em}
-a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-.toast{position:fixed;left:50%;bottom:24px;translate:-50% 16px;background:var(--ink);color:var(--paper);font-size:13px;padding:8px 16px;border-radius:24px;opacity:0;transition:opacity .25s,translate .25s;pointer-events:none}
+.back{margin-top:var(--s3)}
+.toast{position:fixed;left:50%;bottom:var(--s3);translate:-50% 16px;background:var(--ink);color:var(--paper);font-size:var(--t-s);line-height:var(--lh-s);letter-spacing:.02em;padding:var(--s1) var(--s2);opacity:0;transition:opacity .35s,translate .5s var(--out);pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;translate:-50% 0}
 html[lang=en] h1,html[lang=en] .cta{letter-spacing:0}
-@media(min-width:900px){header,#mail,.back{font-size:15px}}
-@media(max-width:899px){html[lang=ja] h1{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
